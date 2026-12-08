@@ -1,0 +1,35 @@
+# Mistly Installer
+
+L'installateur Windows de Mistly Launcher (`Mistly-Setup.exe`), en Rust avec une fenêtre Slint (rendu logiciel). Repo : Mistly-MC/Mistly-Installer. Le launcher est dans Mistly-MC/Mistly-Launcher (il a son propre `CLAUDE.md`).
+
+Il ne contient pas le launcher : langue, puis canal (Release / Bêta / Dev build, versions lues sur `https://mistly.cc/api/launcher/channels` de Mistly-Web), puis dossier et raccourcis ; il télécharge le zip Windows du canal, vérifie `.sha256` et `.minisig`, écrit la langue et le canal dans `reglages.json` du launcher. Il installe, met à jour, répare et désinstalle (en gardant ou non les données).
+
+## Compiler
+
+```bash
+cargo run              # ouvrir l'installateur (marche aussi sous Linux, sans raccourcis ni registre)
+cargo test             # tests hors ligne (doivent passer avant chaque commit)
+cargo build --release  # target/release/Mistly-Setup.exe
+```
+
+- CI (`.github/workflows/ci.yml`) à chaque push et PR, sous Windows et Linux : `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
+- Release : pousser un tag `x.y.z` (sans `v`, égal à `version` de `Cargo.toml`), ou le bouton « Run workflow » du workflow Release sur `main`. Elle publie `Mistly-Setup-x.y.z.exe` et `Mistly-Setup.exe` (nom fixe). Toujours demander avant de publier : le site propose l'installateur aux joueurs.
+
+## Ce qui ne doit pas changer
+
+- `CLE` dans `src/installation.rs` : l'AppId de l'ancien installateur Inno Setup. L'entrée d'« Applications installées » garde cette clé, c'est ainsi que les anciennes installations sont reconnues.
+- `CLE_PUBLIQUE` dans `src/telechargement.rs` : la même que `app_info::CLE_PUBLIQUE_MAJ` du launcher. Si le launcher change de clé, la changer ici aussi.
+- La structure installée (`<dossier>\Misty-<version>\Misty.exe`, le lanceur fixe `<dossier>\Misty.exe`, `%LOCALAPPDATA%\Misty`) : c'est celle que la mise à jour automatique du launcher attend. Les noms « Misty » restent (exe, dossiers, AppId, licence) ; le nom affiché est « Mistly Launcher ».
+
+## Conventions
+
+- **Identifiants et commentaires en français**, comme le launcher.
+- Chaque fichier source (`.rs`, `.slint`) commence par l'en-tête ASCII Mistly : le garder, et le copier dans un nouveau fichier.
+- Textes : jamais en dur. Les clés `Setup_*` (et `_nom`) sont dans `lang/*.json`, 15 langues (en, fr, es, it, pt, ru, de, nl, pl, tr, uk, ko, id, zh, ja) : ajouter chaque nouvelle clé dans **les 15 fichiers**.
+- Polices (Geist, Silkscreen) et icônes dans `assets/` : copies de celles du launcher.
+
+## Commits et branches
+
+- Pour un changement : une branche temporaire, une PR vers `main`, puis supprimer la branche après le merge. Toujours demander avant de pousser sur `main`.
+- Message : sujet en anglais à l'impératif, sans point final, corps optionnel qui explique pourquoi. Terminer par `Co-Authored-By: Claude <noreply@anthropic.com>` quand Claude a écrit le changement.
+- Licence : Misty License 1.0 (`LICENSE.txt`, la même que le launcher : vente interdite).

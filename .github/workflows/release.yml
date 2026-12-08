@@ -1,0 +1,67 @@
+# Publie une release de l'installateur : Mistly-Setup-<version>.exe, et Mistly-Setup.exe (nom fixe,
+# pour un lien qui ne change jamais : .../releases/latest/download/Mistly-Setup.exe).
+#
+# Deux façons de la lancer :
+#   - pousser un tag x.y.z (sans « v »), égal à `version` dans Cargo.toml ;
+#   - le bouton « Run workflow » sur main, avec la version (le tag est alors créé ici).
+name: Release
+
+on:
+  push:
+    tags: ["*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (x.y.z, égale à celle de Cargo.toml)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publier:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            [ "${{ github.ref }}" = "refs/heads/main" ] || { echo "::error::Lancer depuis main"; exit 1; }
+            v="${{ inputs.version }}"
+          else
+            v="${GITHUB_REF_NAME}"
+          fi
+          cargo_v=$(grep -m1 '^version = ' Cargo.toml | sed -E 's/version = "(.*)"/\1/')
+          [ "$v" = "$cargo_v" ] || { echo "::error::$v différente de Cargo.toml ($cargo_v)"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - name: Compilation
+        run: cargo build --release
+
+      - name: Fichiers
+        shell: bash
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          mkdir -p publish
+          cp target/release/Mistly-Setup.exe "publish/Mistly-Setup-$v.exe"
+          cp target/release/Mistly-Setup.exe publish/Mistly-Setup.exe
+          cd publish && for f in *.exe; do sha256sum "$f" | cut -d' ' -f1 > "$f.sha256"; done
+
+      - name: Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          gh release create "$v" publish/* --target "${{ github.sha }}" --title "Mistly Installer $v" \
+            --notes "Mistly Launcher installer. It always installs the latest version of the channel you choose (Release, Beta or Dev build)."
