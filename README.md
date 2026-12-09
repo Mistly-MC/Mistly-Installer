@@ -12,7 +12,7 @@ cargo build --release   # target/release/Mistly-Setup.exe
 
 Releases: push a tag `x.y.z` equal to `version` in `Cargo.toml`, or use "Run workflow" on the Release workflow. Each release has `Mistly-Setup-x.y.z.exe` and `Mistly-Setup.exe`, plus `Mistly-Setup-x.y.z-linux-x86_64.tar.gz` and `Mistly-Setup-linux-x86_64.tar.gz`.
 
-On Linux the launcher goes to `~/.local/opt/Misty`, with an entry in the applications menu (and on the desktop if chosen):
+On Linux the launcher goes to `~/.local/share/Mistly-Launcher`, with an entry in the applications menu (and on the desktop if chosen):
 
 ```bash
 curl -L https://github.com/Mistly-MC/Mistly-Installer/releases/latest/download/Mistly-Setup-linux-x86_64.tar.gz | tar xz && ./Mistly-Setup

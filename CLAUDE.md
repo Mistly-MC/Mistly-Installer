@@ -20,7 +20,7 @@ HOME=$(mktemp -d) cargo test -- --ignored --nocapture   # Linux : vraie installa
 
 - `CLE` dans `src/installation.rs` : l'AppId de l'ancien installateur Inno Setup. L'entrée d'« Applications installées » garde cette clé, c'est ainsi que les anciennes installations sont reconnues.
 - `CLE_PUBLIQUE` dans `src/telechargement.rs` : la même que `app_info::CLE_PUBLIQUE_MAJ` du launcher. Si le launcher change de clé, la changer ici aussi.
-- La structure installée (`<dossier>\Misty-<version>\Misty.exe`, le lanceur fixe `<dossier>\Misty.exe`, `%LOCALAPPDATA%\Misty` ; Linux : `~/.local/opt/Misty/Misty-<version>/Misty`, `~/.local/opt/Misty/Misty`, `~/.local/share/Misty`, et `mistly.desktop` dans `~/.local/share/applications`) : c'est celle que la mise à jour automatique du launcher attend. Les noms « Misty » restent (exe, dossiers, AppId, licence) ; le nom affiché est « Mistly Launcher ».
+- La structure installée (`<dossier>\Misty-<version>\Misty.exe`, le lanceur fixe `<dossier>\Misty.exe`, `%LOCALAPPDATA%\Misty` ; Linux : `~/.local/share/Mistly-Launcher/Misty-<version>/Misty`, `~/.local/share/Mistly-Launcher/Misty`, `~/.local/share/Misty`, et `mistly.desktop` dans `~/.local/share/applications`) : c'est celle que la mise à jour automatique du launcher attend. Les noms « Misty » restent (exe, dossiers, AppId, licence) ; le nom affiché est « Mistly Launcher ».
 
 ## Conventions
 

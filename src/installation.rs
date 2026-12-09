@@ -23,7 +23,7 @@
 //! installations faites par l'ancien installateur sont reconnues, et le launcher continue d'y
 //! écrire sa version après une mise à jour automatique.
 //!
-//! Linux : la même structure dans ~/.local/opt/Misty (`Misty-<version>/Misty`, le lanceur fixe
+//! Linux : la même structure dans ~/.local/share/Mistly-Launcher (`Misty-<version>/Misty`, le lanceur fixe
 //! `Misty`, `uninstall/Mistly-Setup`), les données dans ~/.local/share/Misty, et des fichiers
 //! .desktop (menu des applications, bureau) à la place des raccourcis et de l'entrée Windows.
 
@@ -55,11 +55,12 @@ pub struct Existante {
 }
 
 /// Dossier par défaut : %LOCALAPPDATA%\Programs\Misty (le même qu'avant, à ne pas renommer) ;
-/// Linux : ~/.local/opt/Misty.
+/// Linux : ~/.local/share/Mistly-Launcher, le même dossier que `curl -fsSL mistly.cc/install.sh | sh`
+/// (Mistly-Web, content/install/install.sh).
 pub fn dossier_par_defaut() -> PathBuf {
     #[cfg(not(windows))]
-    if let Some(d) = dirs::home_dir() {
-        return d.join(".local").join("opt").join("Misty");
+    if let Some(d) = dirs::data_local_dir() {
+        return d.join("Mistly-Launcher");
     }
     dirs::data_local_dir()
         .unwrap_or_else(std::env::temp_dir)
@@ -464,10 +465,10 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn entree_desktop_valide() {
-        let e = systeme::entree(Path::new("/home/x/.local/opt/Misty/Misty"));
+        let e = systeme::entree(Path::new("/home/x/.local/share/Mistly-Launcher/Misty"));
         assert!(e.starts_with("[Desktop Entry]\n"));
-        assert!(e.contains("\nExec=\"/home/x/.local/opt/Misty/Misty\"\n"));
-        assert!(e.contains("\nIcon=/home/x/.local/opt/Misty/icone.png\n"));
+        assert!(e.contains("\nExec=\"/home/x/.local/share/Mistly-Launcher/Misty\"\n"));
+        assert!(e.contains("\nIcon=/home/x/.local/share/Mistly-Launcher/icone.png\n"));
     }
 
     #[test]
