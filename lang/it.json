@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "Il download non è riuscito. Controlla la connessione e riprova.",
   "Setup_Err_Verification": "Impossibile verificare il download: non è stato installato nulla.",
   "Setup_Err_Archive": "L'archivio scaricato è danneggiato. Riprova.",
-  "Setup_Err_Ecriture": "Impossibile scrivere nella cartella di installazione: {0}"
+  "Setup_Err_Ecriture": "Impossibile scrivere nella cartella di installazione: {0}",
+  "Setup_Menu_Linux": "Aggiungi al menu delle applicazioni",
+  "Setup_Fin_Menu_Linux": "Mistly è nel tuo menu delle applicazioni.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly è nel tuo menu delle applicazioni e sul desktop."
 }

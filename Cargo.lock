@@ -2716,9 +2716,10 @@ dependencies = [
 
 [[package]]
 name = "mistly-setup"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "dirs",
+ "flate2",
  "hex",
  "minisign-verify",
  "mslnk",
@@ -2729,6 +2730,7 @@ dependencies = [
  "sha2",
  "slint",
  "slint-build",
+ "tar",
  "winreg",
  "winresource",
  "zip",

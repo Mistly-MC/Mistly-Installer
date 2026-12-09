@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "İndirme başarısız oldu. Bağlantını kontrol edip tekrar dene.",
   "Setup_Err_Verification": "İndirme doğrulanamadı, bu yüzden hiçbir şey kurulmadı.",
   "Setup_Err_Archive": "İndirilen arşiv bozuk. Tekrar dene.",
-  "Setup_Err_Ecriture": "Kurulum klasörüne yazılamadı: {0}"
+  "Setup_Err_Ecriture": "Kurulum klasörüne yazılamadı: {0}",
+  "Setup_Menu_Linux": "Uygulamalar menüsüne ekle",
+  "Setup_Fin_Menu_Linux": "Mistly uygulamalar menünde.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly uygulamalar menünde ve masaüstünde."
 }

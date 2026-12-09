@@ -15,7 +15,8 @@
 //!
 //! L'installateur ne contient pas le launcher : il demande au site la dernière version de chaque
 //! canal (`https://mistly.cc/api/launcher/channels`, voir Mistly-Web `routes::api_canaux`), puis
-//! télécharge son archive Windows (`Misty-<version>.zip`). Un installateur ancien installe donc
+//! télécharge son archive (Windows : `Misty-<version>.zip` ; Linux :
+//! `Misty-<version>-linux-x86_64.tar.gz`). Un installateur ancien installe donc
 //! toujours la dernière version. Comme pour la mise à jour automatique
 //! (Mistly-Launcher, crates/misty-core/src/systeme/update.rs), rien n'est installé sans vérifier l'empreinte
 //! (`<zip>.sha256`) et la signature (`<zip>.minisig`, clé `CLE_PUBLIQUE`) de l'archive.
@@ -64,12 +65,19 @@ pub struct Cible {
 /// Canaux, dans l'ordre de l'interface : release, bêta, dev.
 pub const CANAUX: [&str; 3] = ["release", "beta", "dev"];
 
-/// Lit la réponse du site : la cible Windows de chaque canal (None si le canal n'en a pas).
+/// L'archive de ce système dans la réponse du site.
+pub const SYSTEME: &str = if cfg!(windows) { "windows" } else { "linux" };
+
+/// Lit la réponse du site : la cible de ce système pour chaque canal (None si le canal n'en a pas).
 pub fn lire_canaux(json: &str) -> Option<[Option<Cible>; 3]> {
+    lire_canaux_pour(json, SYSTEME)
+}
+
+fn lire_canaux_pour(json: &str, systeme: &str) -> Option<[Option<Cible>; 3]> {
     let v: serde_json::Value = serde_json::from_str(json).ok()?;
     let cible = |canal: &str| -> Option<Cible> {
         let c = v.get(canal)?;
-        let w = c.get("windows")?;
+        let w = c.get(systeme)?;
         Some(Cible {
             version: c.get("version")?.as_str()?.to_string(),
             url: w.get("url")?.as_str()?.to_string(),
@@ -111,9 +119,17 @@ fn texte(client: &reqwest::blocking::Client, url: &str) -> Result<String, Erreur
         .map_err(|_| Erreur::new("Setup_Err_Telechargement"))
 }
 
-/// Télécharge et vérifie l'archive de `cible`, puis en sort `Misty.exe`. `avancement` reçoit la
+/// Ce que l'installateur prend dans l'archive : l'exe du launcher, et son icône (Linux : celle des
+/// raccourcis .desktop).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Paquet {
+    pub exe: Vec<u8>,
+    pub icone: Option<Vec<u8>>,
+}
+
+/// Télécharge et vérifie l'archive de `cible`, puis en sort le launcher. `avancement` reçoit la
 /// part téléchargée (0 à 1).
-pub fn telecharger(cible: &Cible, avancement: impl Fn(f32)) -> Result<Vec<u8>, Erreur> {
+pub fn telecharger(cible: &Cible, avancement: impl Fn(f32)) -> Result<Paquet, Erreur> {
     let client = client().map_err(|_| Erreur::new("Setup_Err_Telechargement"))?;
     let mut reponse = client
         .get(&cible.url)
@@ -149,7 +165,10 @@ pub fn telecharger(cible: &Cible, avancement: impl Fn(f32)) -> Result<Vec<u8>, E
     let sha256 = texte(&client, &format!("{}.sha256", cible.url))?;
     let signature = texte(&client, &format!("{}.minisig", cible.url))?;
     verifier(&zip, &sha256, &signature, CLE_PUBLIQUE)?;
-    extraire_exe(&zip)
+    #[cfg(windows)]
+    return extraire_exe(&zip).map(|exe| Paquet { exe, icone: None });
+    #[cfg(not(windows))]
+    return extraire_tar(&zip);
 }
 
 /// Empreinte SHA-256 et signature minisign de l'archive (mêmes règles que
@@ -172,7 +191,47 @@ pub fn verifier(octets: &[u8], sha256: &str, signature: &str, cle: &str) -> Resu
         .map_err(|_| Erreur::new("Setup_Err_Verification"))
 }
 
+/// Linux : `Misty-<version>/Misty` et `Misty-<version>/icone.png` dans le .tar.gz (voir
+/// Mistly-Launcher, scripts/build-linux.sh).
+#[cfg(not(windows))]
+pub fn extraire_tar(archive: &[u8]) -> Result<Paquet, Erreur> {
+    let illisible = |_| Erreur::new("Setup_Err_Archive");
+    let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(archive));
+    let (mut exe, mut icone) = (None, None);
+    for entree in tar.entries().map_err(illisible)? {
+        let mut entree = entree.map_err(illisible)?;
+        if !entree.header().entry_type().is_file() {
+            continue;
+        }
+        let chemin = entree
+            .path()
+            .map_err(illisible)?
+            .to_string_lossy()
+            .to_string();
+        let parties: Vec<&str> = chemin.trim_start_matches("./").split('/').collect();
+        let [dossier, nom] = parties[..] else {
+            continue;
+        };
+        if !dossier.starts_with("Misty-") || entree.size() > TAILLE_MAX {
+            continue;
+        }
+        let cible = match nom {
+            "Misty" => &mut exe,
+            "icone.png" => &mut icone,
+            _ => continue,
+        };
+        let mut octets = Vec::new();
+        entree.read_to_end(&mut octets).map_err(illisible)?;
+        *cible = Some(octets);
+    }
+    match exe {
+        Some(exe) if !exe.is_empty() => Ok(Paquet { exe, icone }),
+        _ => Err(Erreur::new("Setup_Err_Archive")),
+    }
+}
+
 /// `Misty-<version>/Misty.exe` dans l'archive.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn extraire_exe(zip: &[u8]) -> Result<Vec<u8>, Erreur> {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip))
         .map_err(|_| Erreur::new("Setup_Err_Archive"))?;
@@ -216,7 +275,7 @@ mod tests {
             "beta": {"version": "0.5.2-beta.1", "tag": "0.5.2-beta.1", "windows": {"url": "https://x/Misty-0.5.2-beta.1.zip", "size": 11}},
             "dev": {"version": "0.5.2-dev.7", "tag": "dev-latest", "windows": null}
         }"#;
-        let [r, b, d] = lire_canaux(json).unwrap();
+        let [r, b, d] = lire_canaux_pour(json, "windows").unwrap();
         assert_eq!(r.unwrap().version, "0.5.1");
         let b = b.unwrap();
         assert_eq!(
@@ -225,6 +284,12 @@ mod tests {
         );
         assert!(d.is_none());
         assert!(lire_canaux(r#"{"release": null, "beta": null, "dev": null}"#).is_none());
+        // Linux : l'archive .tar.gz de chaque canal
+        let linux = r#"{"release": {"version": "0.5.1", "linux": {"url": "https://x/Misty-0.5.1-linux-x86_64.tar.gz", "size": 9}}, "beta": null}"#;
+        let [r, b, _] = lire_canaux_pour(linux, "linux").unwrap();
+        assert_eq!(r.unwrap().url, "https://x/Misty-0.5.1-linux-x86_64.tar.gz");
+        assert!(b.is_none());
+        assert!(lire_canaux_pour(linux, "windows").is_none());
         assert!(lire_canaux("pas du json").is_none());
     }
 
@@ -245,6 +310,34 @@ mod tests {
         );
         assert!(extraire_exe(&archive("Misty-0.5.2/LICENSE.txt")).is_err());
         assert!(extraire_exe(b"pas un zip").is_err());
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn sort_le_launcher_du_tar_gz() {
+        fn tar_gz(fichiers: &[(&str, &[u8])]) -> Vec<u8> {
+            let gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+            let mut tar = tar::Builder::new(gz);
+            for (chemin, octets) in fichiers {
+                let mut entete = tar::Header::new_gnu();
+                entete.set_size(octets.len() as u64);
+                entete.set_mode(0o755);
+                entete.set_cksum();
+                tar.append_data(&mut entete, chemin, *octets).unwrap();
+            }
+            tar.into_inner().unwrap().finish().unwrap()
+        }
+        let p = extraire_tar(&tar_gz(&[
+            ("Misty-0.5.3/Misty", b"ELF"),
+            ("Misty-0.5.3/icone.png", b"PNG"),
+            ("Misty-0.5.3/LICENSE.txt", b"..."),
+        ]))
+        .unwrap();
+        assert_eq!(p.exe, b"ELF");
+        assert_eq!(p.icone.as_deref(), Some(&b"PNG"[..]));
+        // un exe ailleurs qu'à sa place n'est pas pris
+        assert!(extraire_tar(&tar_gz(&[("autre/Misty", b"ELF")])).is_err());
+        assert!(extraire_tar(b"pas une archive").is_err());
     }
 
     #[test]

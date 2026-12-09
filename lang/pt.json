@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "A transferência falhou. Verifica a tua ligação e tenta novamente.",
   "Setup_Err_Verification": "Não foi possível verificar a transferência, por isso nada foi instalado.",
   "Setup_Err_Archive": "O arquivo transferido está danificado. Tenta novamente.",
-  "Setup_Err_Ecriture": "Não foi possível escrever na pasta de instalação: {0}"
+  "Setup_Err_Ecriture": "Não foi possível escrever na pasta de instalação: {0}",
+  "Setup_Menu_Linux": "Adicionar ao menu de aplicativos",
+  "Setup_Fin_Menu_Linux": "O Mistly está no seu menu de aplicativos.",
+  "Setup_Fin_Menu_Bureau_Linux": "O Mistly está no seu menu de aplicativos e na sua área de trabalho."
 }

@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "The download failed. Check your connection and try again.",
   "Setup_Err_Verification": "The download couldn't be verified, so nothing was installed.",
   "Setup_Err_Archive": "The downloaded archive is damaged. Try again.",
-  "Setup_Err_Ecriture": "Couldn't write to the installation folder: {0}"
+  "Setup_Err_Ecriture": "Couldn't write to the installation folder: {0}",
+  "Setup_Menu_Linux": "Add to the applications menu",
+  "Setup_Fin_Menu_Linux": "Mistly is in your applications menu.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly is in your applications menu and on your desktop."
 }

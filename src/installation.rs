@@ -22,15 +22,26 @@
 //! L'entrée d'« Applications installées » garde la clé d'Inno Setup (son AppId) : les
 //! installations faites par l'ancien installateur sont reconnues, et le launcher continue d'y
 //! écrire sa version après une mise à jour automatique.
+//!
+//! Linux : la même structure dans ~/.local/share/Mistly-Launcher (`Misty-<version>/Misty`, le lanceur fixe
+//! `Misty`, `uninstall/Mistly-Setup`), les données dans ~/.local/share/Misty, et des fichiers
+//! .desktop (menu des applications, bureau) à la place des raccourcis et de l'entrée Windows.
 
 use std::path::{Path, PathBuf};
 
-use crate::telechargement::Erreur;
+use crate::telechargement::{Erreur, Paquet};
 
 /// Version de cet installateur (elle choisit le canal proposé par défaut).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const NOM_EXE: &str = "Misty.exe";
+/// Le launcher (le même nom que `paths::NOM_EXE` du launcher).
+const NOM_EXE: &str = if cfg!(windows) { "Misty.exe" } else { "Misty" };
+/// Cet installateur, gardé pour la désinstallation.
+const NOM_SETUP: &str = if cfg!(windows) {
+    "Mistly-Setup.exe"
+} else {
+    "Mistly-Setup"
+};
 
 /// Clé de l'entrée d'« Applications installées » (l'AppId d'Inno Setup, à ne jamais changer).
 #[cfg(windows)]
@@ -43,15 +54,22 @@ pub struct Existante {
     pub version: String,
 }
 
-/// Dossier par défaut : %LOCALAPPDATA%\Programs\Misty (le même qu'avant, à ne pas renommer).
+/// Dossier par défaut : %LOCALAPPDATA%\Programs\Misty (le même qu'avant, à ne pas renommer) ;
+/// Linux : ~/.local/share/Mistly-Launcher, le même dossier que `curl -fsSL mistly.cc/install.sh | sh`
+/// (Mistly-Web, content/install/install.sh).
 pub fn dossier_par_defaut() -> PathBuf {
+    #[cfg(not(windows))]
+    if let Some(d) = dirs::data_local_dir() {
+        return d.join("Mistly-Launcher");
+    }
     dirs::data_local_dir()
         .unwrap_or_else(std::env::temp_dir)
         .join("Programs")
         .join("Misty")
 }
 
-/// Données du launcher (versions de Minecraft, profils, mondes) : %LOCALAPPDATA%\Misty.
+/// Données du launcher (versions de Minecraft, profils, mondes) : %LOCALAPPDATA%\Misty (Linux :
+/// ~/.local/share/Misty, comme `contexte::dossier_par_defaut` du launcher).
 pub fn dossier_donnees() -> PathBuf {
     dirs::data_local_dir()
         .unwrap_or_else(std::env::temp_dir)
@@ -99,28 +117,39 @@ fn version_dans(dossier: &Path) -> Option<String> {
         .max()
 }
 
-/// Où mettre les raccourcis (hors Windows, il n'y en a pas).
+/// Où mettre les raccourcis (Linux : `menu`, le menu des applications).
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(not(windows), allow(dead_code))]
 pub struct Raccourcis {
     pub bureau: bool,
     pub menu: bool,
 }
 
-/// Installe (ou met à jour, ou répare) `exe`, le launcher `version`, dans `dossier`.
+/// Écrit un exécutable (Linux : avec le droit d'exécution).
+fn ecrire_exe(chemin: &Path, octets: &[u8]) -> std::io::Result<()> {
+    std::fs::write(chemin, octets)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(chemin, std::fs::Permissions::from_mode(0o755))?;
+    }
+    Ok(())
+}
+
+/// Installe (ou met à jour, ou répare) le launcher `version` de `paquet` dans `dossier`.
 pub fn installer(
     dossier: &Path,
     version: &str,
-    exe: &[u8],
+    paquet: &Paquet,
     raccourcis: Raccourcis,
 ) -> Result<(), Erreur> {
+    let exe = paquet.exe.as_slice();
     let ecriture = |e: std::io::Error| Erreur::avec("Setup_Err_Ecriture", e);
     std::fs::create_dir_all(dossier).map_err(ecriture)?;
 
     // le lanceur fixe d'abord : s'il est pris, Mistly est ouvert
     let lanceur = dossier.join(NOM_EXE);
-    let temporaire = dossier.join("Misty.exe.new");
-    std::fs::write(&temporaire, exe).map_err(ecriture)?;
+    let temporaire = dossier.join(format!("{NOM_EXE}.new"));
+    ecrire_exe(&temporaire, exe).map_err(ecriture)?;
     if std::fs::rename(&temporaire, &lanceur).is_err() {
         let _ = std::fs::remove_file(&temporaire);
         return Err(Erreur::new("Setup_Err_Ouvert"));
@@ -137,7 +166,13 @@ pub fn installer(
         }
     }
     std::fs::create_dir_all(&dossier_version).map_err(ecriture)?;
-    std::fs::write(dossier_version.join(NOM_EXE), exe).map_err(ecriture)?;
+    ecrire_exe(&dossier_version.join(NOM_EXE), exe).map_err(ecriture)?;
+    // icône des fichiers .desktop : à côté de la version (le launcher la vise) et à une place fixe
+    // (les raccourcis de l'installateur, qui survivent aux mises à jour)
+    if let Some(icone) = &paquet.icone {
+        let _ = std::fs::write(dossier_version.join("icone.png"), icone);
+        let _ = std::fs::write(dossier.join("icone.png"), icone);
+    }
     let _ = std::fs::write(
         dossier_version.join("LICENSE.txt"),
         include_str!("../LICENSE.txt"),
@@ -148,7 +183,7 @@ pub fn installer(
     let _ = std::fs::remove_dir_all(&desinstallation);
     let _ = std::fs::create_dir_all(&desinstallation);
     if let Ok(moi) = std::env::current_exe() {
-        let _ = std::fs::copy(moi, desinstallation.join("Mistly-Setup.exe"));
+        let _ = std::fs::copy(moi, desinstallation.join(NOM_SETUP));
     }
 
     systeme::raccourcis(&lanceur, raccourcis);
@@ -208,8 +243,8 @@ pub fn lire_reglages() -> (Option<String>, Option<usize>) {
 /// mondes) pour une réinstallation.
 pub fn desinstaller(dossier: &Path, garder: bool) -> Result<(), Erreur> {
     let lanceur = dossier.join(NOM_EXE);
-    // Mistly ouvert : son exe ne peut pas être renommé
-    if lanceur.exists() {
+    // Mistly ouvert : son exe ne peut pas être renommé (Windows seulement : Linux le permet)
+    if cfg!(windows) && lanceur.exists() {
         let essai = dossier.join("Misty.exe.old");
         if std::fs::rename(&lanceur, &essai).is_err() {
             return Err(Erreur::new("Setup_Err_Ouvert"));
@@ -293,7 +328,7 @@ mod systeme {
             return;
         };
         let d = dossier.to_string_lossy().to_string();
-        let desinstallateur = dossier.join(r"uninstall\Mistly-Setup.exe");
+        let desinstallateur = dossier.join("uninstall").join(super::NOM_SETUP);
         let d_exe = desinstallateur.to_string_lossy().to_string();
         let _ = cle.set_value("DisplayName", &"Mistly Launcher");
         let _ = cle.set_value("DisplayVersion", &version);
@@ -338,14 +373,86 @@ mod systeme {
     }
 }
 
-/// Hors Windows (développement) : pas de raccourcis ni d'entrée système.
+/// Linux : fichiers .desktop (freedesktop.org) dans le menu des applications et sur le bureau. Le
+/// launcher réécrit celui du menu à chaque démarrage (Mistly-Launcher, systeme/shortcut.rs) : même
+/// nom, « mistly.desktop ».
 #[cfg(not(windows))]
 mod systeme {
-    use std::path::Path;
-    pub fn raccourcis(_lanceur: &Path, _choix: super::Raccourcis) {}
-    pub fn retirer_raccourcis() {}
+    use std::path::{Path, PathBuf};
+
+    const NOM: &str = "mistly.desktop";
+    /// nom d'avant (l'app s'appelait Misty)
+    const ANCIEN: &str = "misty.desktop";
+
+    /// [menu des applications, bureau]
+    fn dossiers() -> [Option<PathBuf>; 2] {
+        [
+            dirs::data_local_dir().map(|d| d.join("applications")),
+            dirs::desktop_dir(),
+        ]
+    }
+
+    /// Contenu du fichier .desktop qui lance `lanceur`.
+    pub fn entree(lanceur: &Path) -> String {
+        let dossier = lanceur.parent().unwrap_or(Path::new("/"));
+        format!(
+            "[Desktop Entry]\nType=Application\nName=Mistly Launcher\nComment=Minecraft launcher\n\
+             Exec=\"{}\"\nPath={}\nIcon={}\nTerminal=false\nCategories=Game;\nStartupWMClass=Misty\n",
+            lanceur.display(),
+            dossier.display(),
+            dossier.join("icone.png").display()
+        )
+    }
+
+    pub fn raccourcis(lanceur: &Path, choix: super::Raccourcis) {
+        use std::os::unix::fs::PermissionsExt;
+        let texte = entree(lanceur);
+        for (dossier, voulu) in dossiers().into_iter().zip([choix.menu, choix.bureau]) {
+            let Some(dossier) = dossier else { continue };
+            let _ = std::fs::remove_file(dossier.join(ANCIEN));
+            let fichier = dossier.join(NOM);
+            if !voulu {
+                let _ = std::fs::remove_file(&fichier);
+                continue;
+            }
+            let _ = std::fs::create_dir_all(&dossier);
+            if std::fs::write(&fichier, &texte).is_err() {
+                continue;
+            }
+            // exécutable, et « de confiance » pour GNOME : sinon le bureau refuse de le lancer
+            let _ = std::fs::set_permissions(&fichier, std::fs::Permissions::from_mode(0o755));
+            let _ = std::process::Command::new("gio")
+                .args([
+                    "set",
+                    &fichier.to_string_lossy(),
+                    "metadata::trusted",
+                    "true",
+                ])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+        }
+        // le menu des applications se met à jour tout de suite (si l'outil existe)
+        if let Some(Some(menu)) = dossiers().into_iter().next() {
+            let _ = std::process::Command::new("update-desktop-database")
+                .arg(menu)
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+        }
+    }
+
+    pub fn retirer_raccourcis() {
+        for dossier in dossiers().into_iter().flatten() {
+            let _ = std::fs::remove_file(dossier.join(NOM));
+            let _ = std::fs::remove_file(dossier.join(ANCIEN));
+        }
+    }
+
     pub fn inscrire(_dossier: &Path, _version: &str, _taille: u64) {}
     pub fn desinscrire() {}
+
+    /// Linux supprime même un exe en cours d'exécution.
     pub fn supprimer_apres_fermeture(dossier: &Path) {
         let _ = std::fs::remove_dir_all(dossier);
     }
@@ -354,6 +461,50 @@ mod systeme {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(not(windows))]
+    #[test]
+    fn entree_desktop_valide() {
+        let e = systeme::entree(Path::new("/home/x/.local/share/Mistly-Launcher/Misty"));
+        assert!(e.starts_with("[Desktop Entry]\n"));
+        assert!(e.contains("\nExec=\"/home/x/.local/share/Mistly-Launcher/Misty\"\n"));
+        assert!(e.contains("\nIcon=/home/x/.local/share/Mistly-Launcher/icone.png\n"));
+    }
+
+    #[test]
+    fn installe_la_structure_attendue() {
+        let d = std::env::temp_dir().join(format!("mistly-setup-inst-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("Misty-0.1.0")).unwrap();
+        let paquet = Paquet {
+            exe: b"exe".to_vec(),
+            icone: Some(b"png".to_vec()),
+        };
+        let aucun = Raccourcis {
+            bureau: false,
+            menu: false,
+        };
+        installer(&d, "0.5.3", &paquet, aucun).unwrap();
+        assert_eq!(std::fs::read(d.join(NOM_EXE)).unwrap(), b"exe");
+        assert_eq!(
+            std::fs::read(d.join("Misty-0.5.3").join(NOM_EXE)).unwrap(),
+            b"exe"
+        );
+        assert!(d.join("Misty-0.5.3").join("icone.png").exists());
+        // l'ancienne version part
+        assert!(!d.join("Misty-0.1.0").exists());
+        assert_eq!(version_dans(&d).as_deref(), Some("0.5.3"));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(d.join(NOM_EXE))
+                .unwrap()
+                .permissions()
+                .mode();
+            assert_eq!(mode & 0o111, 0o111);
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn reglages_fusionnes_sans_perdre_les_autres() {
