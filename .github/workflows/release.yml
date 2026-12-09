@@ -1,5 +1,7 @@
 # Publie une release de l'installateur : Mistly-Setup-<version>.exe, et Mistly-Setup.exe (nom fixe,
-# pour un lien qui ne change jamais : .../releases/latest/download/Mistly-Setup.exe).
+# pour un lien qui ne change jamais : .../releases/latest/download/Mistly-Setup.exe) ; pour Linux,
+# Mistly-Setup-<version>-linux-x86_64.tar.gz et Mistly-Setup-linux-x86_64.tar.gz (l'exe
+# Mistly-Setup dedans, déjà exécutable).
 #
 # Deux façons de la lancer :
 #   - pousser un tag x.y.z (sans « v »), égal à `version` dans Cargo.toml ;
@@ -24,6 +26,8 @@ env:
 jobs:
   publier:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -64,4 +68,39 @@ jobs:
         run: |
           v="${{ steps.version.outputs.version }}"
           gh release create "$v" publish/* --target "${{ github.sha }}" --title "Mistly Installer $v" \
-            --notes "Mistly Launcher installer. It always installs the latest version of the channel you choose (Release, Beta or Dev build)."
+            --notes "Mistly Launcher installer for Windows (Mistly-Setup.exe) and Linux (Mistly-Setup-linux-x86_64.tar.gz: extract it, then run Mistly-Setup). It always installs the latest version of the channel you choose (Release, Beta or Dev build)."
+
+  # Linux : compilé sur Ubuntu 22.04 (glibc 2.35) pour marcher sur les distributions plus anciennes
+  linux:
+    needs: publier
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Dépendances
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libfontconfig1-dev libxkbcommon-dev
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - name: Compilation
+        run: cargo build --release
+
+      - name: Fichiers
+        run: |
+          v="${{ needs.publier.outputs.version }}"
+          mkdir -p publish/paquet
+          install -m 755 target/release/Mistly-Setup publish/paquet/Mistly-Setup
+          tar -C publish/paquet -czf "publish/Mistly-Setup-$v-linux-x86_64.tar.gz" Mistly-Setup
+          cp "publish/Mistly-Setup-$v-linux-x86_64.tar.gz" publish/Mistly-Setup-linux-x86_64.tar.gz
+          cd publish && for f in *.tar.gz; do sha256sum "$f" | cut -d' ' -f1 > "$f.sha256"; done
+
+      - name: Ajout à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ needs.publier.outputs.version }}"
+          gh release upload "$v" publish/*.tar.gz publish/*.sha256 --repo "${{ github.repository }}"

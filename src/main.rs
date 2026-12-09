@@ -11,14 +11,15 @@
 //  Contact : hi@mistly.cc
 //  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
 //
-//! Mistly-Setup.exe : l'installateur universel de Mistly Launcher, écrit en Rust.
+//! Mistly-Setup.exe (Mistly-Setup sous Linux) : l'installateur universel de Mistly Launcher,
+//! écrit en Rust.
 //!
 //! Il ne contient pas le launcher : il demande la langue, puis la version (Release, Bêta ou Dev
 //! build, dont il lit la dernière version sur le site, voir telechargement.rs), puis le dossier
 //! et les raccourcis ; il télécharge et vérifie alors la version choisie, et l'installe
 //! (installation.rs). Le même exe sert donc pour toutes les versions, même ancien. Si le launcher
 //! est déjà installé : mettre à jour (ou réparer, ou changer de canal), ou désinstaller en gardant
-//! ou non les données. `--uninstall` (bouton Désinstaller de Windows) ouvre directement la
+//! ou non les données. `--uninstall` (bouton Désinstaller de Windows ; sous Linux, depuis un terminal) ouvre directement la
 //! désinstallation ; `--uninstall --quiet` désinstalle sans fenêtre (en gardant les données).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -145,6 +146,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let textes = Arc::new(lire_textes());
     let (langue_enregistree, canal_enregistre) = installation::lire_reglages();
     let fenetre = FenetreSetup::new()?;
+    fenetre.set_linux(cfg!(not(windows)));
 
     // ── langue ──
     let mut langues: Vec<Langue> = LANGUES
@@ -269,12 +271,12 @@ fn main() -> Result<(), slint::PlatformError> {
                     let _ = faible.upgrade_in_event_loop(move |f| f.set_progression(part));
                 }
             };
-            let resultat = telechargement::telecharger(&cible, avancement).and_then(|exe| {
+            let resultat = telechargement::telecharger(&cible, avancement).and_then(|paquet| {
                 let _ = faible.upgrade_in_event_loop(|f| {
                     f.set_progression(-1.0);
                     f.set_travail("Setup_Installation".into());
                 });
-                installation::installer(&dossier, &cible.version, &exe, raccourcis)
+                installation::installer(&dossier, &cible.version, &paquet, raccourcis)
             });
             if resultat.is_ok() {
                 installation::ecrire_reglages(&langue, canal);
@@ -374,6 +376,27 @@ mod tests {
         );
         // langue inconnue : l'anglais
         assert_eq!(traduire(&textes, "xx", "Setup_Suivant", ""), "Next");
+    }
+
+    /// Tout le parcours, avec Internet : versions du site, téléchargement vérifié, installation
+    /// dans le dossier par défaut. À lancer avec un HOME temporaire :
+    /// `HOME=$(mktemp -d) cargo test -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn installe_la_derniere_version() {
+        let cible = telechargement::chercher_canaux().expect("site")[0]
+            .clone()
+            .expect("release");
+        let paquet = telechargement::telecharger(&cible, |_| {}).expect("téléchargement");
+        let dossier = installation::dossier_par_defaut();
+        let tous = installation::Raccourcis {
+            bureau: true,
+            menu: true,
+        };
+        installation::installer(&dossier, &cible.version, &paquet, tous).expect("installation");
+        let trouvee = installation::trouver().expect("installation trouvée");
+        assert_eq!(trouvee.version, cible.version);
+        println!("{} installée dans {}", cible.version, dossier.display());
     }
 
     #[test]

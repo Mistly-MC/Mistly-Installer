@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "Unduhan gagal. Periksa koneksimu dan coba lagi.",
   "Setup_Err_Verification": "Unduhan tidak dapat diverifikasi, jadi tidak ada yang dipasang.",
   "Setup_Err_Archive": "Arsip yang diunduh rusak. Coba lagi.",
-  "Setup_Err_Ecriture": "Tidak dapat menulis ke folder instalasi: {0}"
+  "Setup_Err_Ecriture": "Tidak dapat menulis ke folder instalasi: {0}",
+  "Setup_Menu_Linux": "Tambahkan ke menu aplikasi",
+  "Setup_Fin_Menu_Linux": "Mistly ada di menu aplikasimu.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly ada di menu aplikasi dan desktopmu."
 }

@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
   "Setup_Err_Verification": "Der Download konnte nicht überprüft werden, daher wurde nichts installiert.",
   "Setup_Err_Archive": "Das heruntergeladene Archiv ist beschädigt. Versuche es erneut.",
-  "Setup_Err_Ecriture": "In den Installationsordner kann nicht geschrieben werden: {0}"
+  "Setup_Err_Ecriture": "In den Installationsordner kann nicht geschrieben werden: {0}",
+  "Setup_Menu_Linux": "Zum Anwendungsmenü hinzufügen",
+  "Setup_Fin_Menu_Linux": "Mistly ist in deinem Anwendungsmenü.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly ist in deinem Anwendungsmenü und auf deinem Desktop."
 }

@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.",
   "Setup_Err_Verification": "Nie udało się zweryfikować pobranego pliku, więc nic nie zostało zainstalowane.",
   "Setup_Err_Archive": "Pobrane archiwum jest uszkodzone. Spróbuj ponownie.",
-  "Setup_Err_Ecriture": "Nie można zapisać w folderze instalacji: {0}"
+  "Setup_Err_Ecriture": "Nie można zapisać w folderze instalacji: {0}",
+  "Setup_Menu_Linux": "Dodaj do menu aplikacji",
+  "Setup_Fin_Menu_Linux": "Mistly jest w menu aplikacji.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly jest w menu aplikacji i na pulpicie."
 }

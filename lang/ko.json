@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "다운로드에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
   "Setup_Err_Verification": "다운로드를 확인할 수 없어 아무것도 설치하지 않았습니다.",
   "Setup_Err_Archive": "다운로드한 압축 파일이 손상되었습니다. 다시 시도하세요.",
-  "Setup_Err_Ecriture": "설치 폴더에 쓸 수 없습니다: {0}"
+  "Setup_Err_Ecriture": "설치 폴더에 쓸 수 없습니다: {0}",
+  "Setup_Menu_Linux": "애플리케이션 메뉴에 추가",
+  "Setup_Fin_Menu_Linux": "Mistly가 애플리케이션 메뉴에 있습니다.",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly가 애플리케이션 메뉴와 바탕 화면에 있습니다."
 }

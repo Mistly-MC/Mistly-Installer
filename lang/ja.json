@@ -59,5 +59,8 @@
   "Setup_Err_Telechargement": "ダウンロードに失敗しました。接続を確認してもう一度お試しください。",
   "Setup_Err_Verification": "ダウンロードを検証できなかったため、何もインストールしていません。",
   "Setup_Err_Archive": "ダウンロードしたアーカイブが壊れています。もう一度お試しください。",
-  "Setup_Err_Ecriture": "インストール先フォルダーに書き込めません：{0}"
+  "Setup_Err_Ecriture": "インストール先フォルダーに書き込めません：{0}",
+  "Setup_Menu_Linux": "アプリケーションメニューに追加",
+  "Setup_Fin_Menu_Linux": "Mistly はアプリケーションメニューにあります。",
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly はアプリケーションメニューとデスクトップにあります。"
 }

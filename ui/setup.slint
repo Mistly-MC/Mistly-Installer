@@ -327,6 +327,9 @@ export component FenetreSetup inherits Window {
     pure callback t(string, string, string) -> string;
     pure function tr(cle: string) -> string { return root.t(cle, root.langue, ""); }
     pure function tr1(cle: string, arg: string) -> string { return root.t(cle, root.langue, arg); }
+    /// Linux : menu des applications au lieu du menu Démarrer (clés « …_Linux »)
+    in property <bool> linux;
+    property <string> sys: root.linux ? "_Linux" : "";
 
     // ── canaux : 0 release · 1 bêta · 2 dev ──
     /// version de chaque canal ("" : pas disponible)
@@ -586,10 +589,10 @@ export component FenetreSetup inherits Window {
                     coche <=> root.bureau;
                 }
                 Case {
-                    texte: root.tr("Setup_Menu");
+                    texte: root.tr("Setup_Menu" + root.sys);
                     coche <=> root.menu;
                 }
-                Text {
+                if !root.linux: Text {
                     text: root.tr("Setup_Barre_Note");
                     font-size: 12px;
                     color: C.encre-3;
@@ -635,7 +638,7 @@ export component FenetreSetup inherits Window {
                     coche <=> root.bureau;
                 }
                 if root.etape == 4: Case {
-                    texte: root.tr("Setup_Menu");
+                    texte: root.tr("Setup_Menu" + root.sys);
                     coche <=> root.menu;
                 }
                 if root.etape == 5: Case {
@@ -873,8 +876,8 @@ export component FenetreSetup inherits Window {
                 spacing: 10px;
                 Text {
                     horizontal-stretch: 1;
-                    text: root.menu && root.bureau ? root.tr("Setup_Fin_Menu_Bureau")
-                        : root.menu ? root.tr("Setup_Fin_Menu")
+                    text: root.menu && root.bureau ? root.tr("Setup_Fin_Menu_Bureau" + root.sys)
+                        : root.menu ? root.tr("Setup_Fin_Menu" + root.sys)
                         : root.bureau ? root.tr("Setup_Fin_Bureau")
                         : root.tr("Setup_Fin_Aucun");
                     font-size: 13px;
