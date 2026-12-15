@@ -68,12 +68,31 @@ pub fn dossier_par_defaut() -> PathBuf {
         .join("Misty")
 }
 
-/// Données du launcher (versions de Minecraft, profils, mondes) : %LOCALAPPDATA%\Misty (Linux :
-/// ~/.local/share/Misty, comme `contexte::dossier_par_defaut` du launcher).
+/// Données du launcher (versions de Minecraft, profils, mondes) : %LOCALAPPDATA%\Mistly (Linux :
+/// ~/.local/share/Mistly), ou %LOCALAPPDATA%\Misty tant que le launcher ne l'a pas migré : le même
+/// choix que `contexte::dossier_par_defaut` du launcher. Une fois migré, `Misty` n'est plus
+/// qu'un lien (jonction sous Windows) vers `Mistly`.
 pub fn dossier_donnees() -> PathBuf {
-    dirs::data_local_dir()
-        .unwrap_or_else(std::env::temp_dir)
-        .join("Misty")
+    let racine = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir);
+    let ancien = racine.join("Misty");
+    let lien = ancien
+        .symlink_metadata()
+        .is_ok_and(|m| m.file_type().is_symlink());
+    if ancien.is_dir() && !lien {
+        ancien
+    } else {
+        racine.join("Mistly")
+    }
+}
+
+/// Le lien `Misty` → `Mistly` laissé par la migration du dossier de données (rien si `Misty`
+/// est encore le vrai dossier).
+fn lien_ancien_dossier() -> Option<PathBuf> {
+    let ancien = dirs::data_local_dir()?.join("Misty");
+    ancien
+        .symlink_metadata()
+        .is_ok_and(|m| m.file_type().is_symlink())
+        .then_some(ancien)
 }
 
 /// L'installation de ce PC, si elle existe (entrée d'« Applications installées », sinon le dossier
@@ -255,6 +274,10 @@ pub fn desinstaller(dossier: &Path, garder: bool) -> Result<(), Erreur> {
     systeme::desinscrire();
     if !garder {
         let _ = std::fs::remove_dir_all(dossier_donnees());
+        // le lien lui-même, pas ce vers quoi il pointe (déjà supprimé juste avant)
+        if let Some(lien) = lien_ancien_dossier() {
+            let _ = std::fs::remove_dir(&lien).or_else(|_| std::fs::remove_file(&lien));
+        }
     }
     // tout le dossier, sauf cet exe s'il tourne depuis lui : supprimé juste après la fermeture
     if let Ok(lecture) = std::fs::read_dir(dossier) {
