@@ -284,6 +284,71 @@ component CarteCanal inherits Rectangle {
 }
 
 /// Barre de boutons du bas : un bouton discret à gauche (facultatif), le bouton principal à droite.
+export struct SourceImport {
+    nom: string,
+    dossiers: int,
+}
+
+/// Un launcher trouvé (diapositive « Importer ») : cliquer le choisit, cliquer de nouveau n'en garde aucun.
+component CarteSource inherits Rectangle {
+    in property <SourceImport> source;
+    in property <string> detail;
+    in property <bool> choisie;
+    callback clicked;
+    height: 52px;
+    min-width: 0px;
+    preferred-width: 1px;
+    horizontal-stretch: 1;
+    border-radius: 14px;
+    background: root.choisie ? C.controle : zone.has-hover ? C.bord : C.surface;
+    border-width: root.choisie ? 2px : 1.5px;
+    border-color: root.choisie ? C.actif : C.bord;
+    animate background, border-color { duration: 150ms; }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.source.nom;
+                font-size: 13px;
+                font-weight: 600;
+                color: C.encre-forte;
+                overflow: elide;
+            }
+            Text {
+                text: root.detail;
+                font-size: 11.5px;
+                color: C.encre-3;
+                overflow: elide;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                border-width: 1.5px;
+                border-color: root.choisie ? C.actif : C.bord-fort;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: root.choisie ? C.actif : transparent;
+                }
+            }
+        }
+    }
+    zone := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
 component Navigation inherits HorizontalLayout {
     in property <string> retour;
     in property <string> suivant;
@@ -348,9 +413,20 @@ export component FenetreSetup inherits Window {
     /// ouvert par « Désinstaller » de Windows (--uninstall)
     in property <bool> desinstallation-directe;
     in-out property <string> dossier;
-    /// 7 langue · 8 version · 0 dossier et conditions · 1 travail en cours · 2 installé · 3 échec
-    /// · 4 déjà installé · 5 confirmer la désinstallation · 6 désinstallé
+    /// 7 langue · 8 version · 9 importer · 0 dossier et conditions · 1 travail en cours · 2 installé
+    /// · 3 échec · 4 déjà installé · 5 confirmer la désinstallation · 6 désinstallé
     in-out property <int> etape: 7;
+    /// les autres launchers trouvés sur ce PC (vide : pas de diapositive « Importer »)
+    in property <[SourceImport]> sources;
+    /// celui dont les réglages sont repris, -1 : aucun
+    in-out property <int> source: -1;
+    in-out property <bool> import-options: true;
+    in-out property <bool> import-serveurs: true;
+    in-out property <bool> import-packs: true;
+    property <bool> avec-import: root.sources.length > 0;
+    /// l'étape après le choix de la version, et celle d'avant le dossier (ou « déjà installé »)
+    property <int> apres-version: root.avec-import ? 9 : root.existante ? 4 : 0;
+    property <int> avant-dossier: root.avec-import ? 9 : 8;
     /// texte du travail en cours (clé de traduction, {0} : la version choisie)
     in property <string> travail;
     /// part téléchargée (0 à 1), -1 : pas de barre
@@ -377,8 +453,10 @@ export component FenetreSetup inherits Window {
         triggered => { root.temps += 50ms; }
     }
 
-    /// numéro de la diapositive (1 à 3) des étapes de choix, 0 ailleurs
-    property <int> diapo: root.etape == 7 ? 1 : root.etape == 8 ? 2 : (root.etape == 0 || root.etape == 4) ? 3 : 0;
+    /// numéro de la diapositive (1 à 3, ou 4 avec « Importer ») des étapes de choix, 0 ailleurs
+    property <int> diapos: root.avec-import ? 4 : 3;
+    property <int> diapo: root.etape == 7 ? 1 : root.etape == 8 ? 2 : root.etape == 9 ? 3
+        : (root.etape == 0 || root.etape == 4) ? root.diapos : 0;
 
     Rectangle {
         border-width: 1px;
@@ -424,7 +502,7 @@ export component FenetreSetup inherits Window {
                 if root.diapo > 0: HorizontalLayout {
                     spacing: 6px;
                     alignment: center;
-                    for n in 3: VerticalLayout {
+                    for n in root.diapos: VerticalLayout {
                         alignment: center;
                         Rectangle {
                             width: n + 1 == root.diapo ? 22px : 8px;
@@ -541,7 +619,58 @@ export component FenetreSetup inherits Window {
                 }
             }
 
-            // 3. le dossier d'installation et les raccourcis
+            // 3. reprendre les réglages d'un autre launcher (s'il y en a un sur ce PC)
+            if root.etape == 9: VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: root.tr("Setup_Import_Titre");
+                    font-size: 22px;
+                    font-weight: 600;
+                    color: C.encre-forte;
+                }
+                Text {
+                    text: root.tr("Setup_Import_Sous");
+                    font-size: 13px;
+                    color: C.encre-2;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 2px; }
+                for ligne in Math.ceil(root.sources.length / 3): HorizontalLayout {
+                    spacing: 8px;
+                    for colonne in 3: CarteSource {
+                        property <int> i: ligne * 3 + colonne;
+                        opacity: self.i < root.sources.length ? 1 : 0;
+                        source: root.sources[self.i];
+                        detail: root.tr1("Setup_Import_Dossiers", root.sources[self.i].dossiers);
+                        choisie: root.source == self.i;
+                        clicked => {
+                            if (self.i < root.sources.length) {
+                                root.source = root.source == self.i ? -1 : self.i;
+                            }
+                        }
+                    }
+                }
+                Rectangle { height: 2px; }
+                VerticalLayout {
+                    spacing: 7px;
+                    opacity: root.source >= 0 ? 1 : 0.45;
+                    animate opacity { duration: 150ms; }
+                    Case {
+                        texte: root.tr("Setup_Import_Options");
+                        coche <=> root.import-options;
+                    }
+                    Case {
+                        texte: root.tr("Setup_Import_Serveurs");
+                        coche <=> root.import-serveurs;
+                    }
+                    Case {
+                        texte: root.tr("Setup_Import_Packs");
+                        coche <=> root.import-packs;
+                    }
+                }
+            }
+
+            // 4. le dossier d'installation et les raccourcis
             if root.etape == 0: VerticalLayout {
                 spacing: 10px;
                 Text {
@@ -745,9 +874,16 @@ export component FenetreSetup inherits Window {
                     if (root.canaux-etat == 2) {
                         root.charger-canaux();
                     } else {
-                        root.etape = root.existante ? 4 : 0;
+                        root.etape = root.apres-version;
                     }
                 }
+            }
+
+            if root.etape == 9: Navigation {
+                retour: root.tr("Setup_Retour");
+                suivant: root.source >= 0 ? root.tr("Setup_Suivant") : root.tr("Setup_Import_Passer");
+                precedent => { root.etape = 8; }
+                continuer => { root.etape = root.existante ? 4 : 0; }
             }
 
             if root.etape == 0: HorizontalLayout {
@@ -758,7 +894,7 @@ export component FenetreSetup inherits Window {
                     Bouton {
                         plein: false;
                         texte: root.tr("Setup_Retour");
-                        clicked => { root.etape = 8; }
+                        clicked => { root.etape = root.avant-dossier; }
                     }
                 }
                 VerticalLayout {
@@ -825,7 +961,7 @@ export component FenetreSetup inherits Window {
                     Bouton {
                         plein: false;
                         texte: root.tr("Setup_Retour");
-                        clicked => { root.etape = 8; }
+                        clicked => { root.etape = root.avant-dossier; }
                     }
                 }
                 VerticalLayout {

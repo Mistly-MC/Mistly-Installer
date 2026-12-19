@@ -19,11 +19,14 @@
 //! et les raccourcis ; il télécharge et vérifie alors la version choisie, et l'installe
 //! (installation.rs). Le même exe sert donc pour toutes les versions, même ancien. Si le launcher
 //! est déjà installé : mettre à jour (ou réparer, ou changer de canal), ou désinstaller en gardant
-//! ou non les données. `--uninstall` (bouton Désinstaller de Windows ; sous Linux, depuis un terminal) ouvre directement la
+//! ou non les données. Si un autre launcher est sur ce PC (Lunar, Feather, LabyMod, Modrinth,
+//! CurseForge, Prism), une diapositive propose d'en reprendre les options, les serveurs et les
+//! packs (import.rs), copiés une fois l'installation réussie. `--uninstall` (bouton Désinstaller de Windows ; sous Linux, depuis un terminal) ouvre directement la
 //! désinstallation ; `--uninstall --quiet` désinstalle sans fenêtre (en gardant les données).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod import;
 mod installation;
 mod telechargement;
 
@@ -234,6 +237,30 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     }
 
+    // ── autres launchers (diapositive « Importer ») : cherchés à part, le disque peut être lent ──
+    let sources: Arc<Mutex<Vec<import::Source>>> = Arc::default();
+    {
+        let faible = fenetre.as_weak();
+        let sources = sources.clone();
+        std::thread::spawn(move || {
+            let trouvees = import::trouver(&installation::dossier_donnees().join("game"));
+            let lignes: Vec<SourceImport> = trouvees
+                .iter()
+                .map(|s| SourceImport {
+                    nom: s.nom.into(),
+                    dossiers: s.dossiers.len() as i32,
+                })
+                .collect();
+            *sources.lock().unwrap() = trouvees;
+            let _ = faible.upgrade_in_event_loop(move |f| {
+                // trouvés après le passage de la diapositive : elle n'est plus proposée
+                if matches!(f.get_etape(), 7 | 8) {
+                    f.set_sources(ModelRc::new(VecModel::from(lignes)));
+                }
+            });
+        });
+    }
+
     let faible = fenetre.as_weak();
     fenetre.on_parcourir(move || {
         let Some(f) = faible.upgrade() else { return };
@@ -262,6 +289,17 @@ fn main() -> Result<(), slint::PlatformError> {
             menu: f.get_menu(),
         };
         let langue = f.get_langue().to_string();
+        let import = usize::try_from(f.get_source())
+            .ok()
+            .and_then(|i| sources.lock().unwrap().get(i).cloned())
+            .map(|source| {
+                let choix = import::Choix {
+                    options: f.get_import_options(),
+                    serveurs: f.get_import_serveurs(),
+                    packs: f.get_import_packs(),
+                };
+                (source, choix)
+            });
         let faible = faible.clone();
         let t = t.clone();
         std::thread::spawn(move || {
@@ -280,6 +318,16 @@ fn main() -> Result<(), slint::PlatformError> {
             });
             if resultat.is_ok() {
                 installation::ecrire_reglages(&langue, canal);
+                if let Some((source, choix)) = &import {
+                    let _ = faible
+                        .upgrade_in_event_loop(|f| f.set_travail("Setup_Import_En_Cours".into()));
+                    // une partie qui échoue ne fait pas échouer l'installation : le launcher est là
+                    import::importer(
+                        source,
+                        *choix,
+                        &installation::dossier_donnees().join("game"),
+                    );
+                }
             }
             let _ = faible.upgrade_in_event_loop(move |f| match resultat {
                 Ok(()) => f.set_etape(2),

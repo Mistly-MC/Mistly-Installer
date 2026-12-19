@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "No se pudo escribir en la carpeta de instalación: {0}",
   "Setup_Menu_Linux": "Añadir al menú de aplicaciones",
   "Setup_Fin_Menu_Linux": "Mistly está en tu menú de aplicaciones.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly está en tu menú de aplicaciones y en tu escritorio."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly está en tu menú de aplicaciones y en tu escritorio.",
+  "Setup_Import_Titre": "Trae tus ajustes",
+  "Setup_Import_Sous": "Mistly encontró otros launchers en este PC. Elige uno para copiar sus ajustes a Mistly; no se modifica nada en él.",
+  "Setup_Import_Dossiers": "Carpetas de juego: {0}",
+  "Setup_Import_Options": "Opciones del juego (teclas, gráficos, sonido)",
+  "Setup_Import_Serveurs": "Servidores (añadidos a tu lista)",
+  "Setup_Import_Packs": "Paquetes de recursos y shaders",
+  "Setup_Import_Passer": "Omitir",
+  "Setup_Import_En_Cours": "Importando tus ajustes…"
 }

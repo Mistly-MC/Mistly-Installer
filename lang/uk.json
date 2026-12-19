@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Не вдалося записати в теку встановлення: {0}",
   "Setup_Menu_Linux": "Додати до меню застосунків",
   "Setup_Fin_Menu_Linux": "Mistly у меню застосунків.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly у меню застосунків і на робочому столі."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly у меню застосунків і на робочому столі.",
+  "Setup_Import_Titre": "Перенеси свої налаштування",
+  "Setup_Import_Sous": "Mistly знайшов на цьому ПК інші лаунчери. Обери один, щоб скопіювати його налаштування в Mistly; у ньому нічого не зміниться.",
+  "Setup_Import_Dossiers": "Ігрових тек: {0}",
+  "Setup_Import_Options": "Налаштування гри (клавіші, графіка, звук)",
+  "Setup_Import_Serveurs": "Сервери (додадуться до твого списку)",
+  "Setup_Import_Packs": "Ресурспаки й шейдери",
+  "Setup_Import_Passer": "Пропустити",
+  "Setup_Import_En_Cours": "Перенесення налаштувань…"
 }
