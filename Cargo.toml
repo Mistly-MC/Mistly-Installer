@@ -3,7 +3,7 @@ name = "mistly-setup"
 description = "Installateur de Mistly Launcher"
 # Version de l'installateur, indépendante de celle du launcher (le même exe installe toutes les
 # versions : il demande au site la dernière de chaque canal). Le tag de la release est identique.
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 authors = ["xTheoxreborn"]
 license-file = "LICENSE.txt"
