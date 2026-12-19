@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Не удалось записать в папку установки: {0}",
   "Setup_Menu_Linux": "Добавить в меню приложений",
   "Setup_Fin_Menu_Linux": "Mistly в меню приложений.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly в меню приложений и на рабочем столе."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly в меню приложений и на рабочем столе.",
+  "Setup_Import_Titre": "Перенеси свои настройки",
+  "Setup_Import_Sous": "Mistly нашёл на этом ПК другие лаунчеры. Выбери один, чтобы скопировать его настройки в Mistly; в нём ничего не изменится.",
+  "Setup_Import_Dossiers": "Игровых папок: {0}",
+  "Setup_Import_Options": "Настройки игры (клавиши, графика, звук)",
+  "Setup_Import_Serveurs": "Серверы (добавятся в твой список)",
+  "Setup_Import_Packs": "Ресурспаки и шейдеры",
+  "Setup_Import_Passer": "Пропустить",
+  "Setup_Import_En_Cours": "Перенос настроек…"
 }

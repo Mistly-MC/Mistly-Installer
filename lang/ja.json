@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "インストール先フォルダーに書き込めません：{0}",
   "Setup_Menu_Linux": "アプリケーションメニューに追加",
   "Setup_Fin_Menu_Linux": "Mistly はアプリケーションメニューにあります。",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly はアプリケーションメニューとデスクトップにあります。"
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly はアプリケーションメニューとデスクトップにあります。",
+  "Setup_Import_Titre": "設定を引き継ぐ",
+  "Setup_Import_Sous": "Mistly がこの PC で他のランチャーを見つけました。1 つ選ぶと、その設定を Mistly にコピーします。元のランチャーは変更されません。",
+  "Setup_Import_Dossiers": "ゲームフォルダー：{0}",
+  "Setup_Import_Options": "ゲーム設定（キー、グラフィック、サウンド）",
+  "Setup_Import_Serveurs": "サーバー（リストに追加）",
+  "Setup_Import_Packs": "リソースパックとシェーダー",
+  "Setup_Import_Passer": "スキップ",
+  "Setup_Import_En_Cours": "設定を引き継いでいます…"
 }

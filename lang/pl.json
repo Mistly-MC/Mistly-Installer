@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Nie można zapisać w folderze instalacji: {0}",
   "Setup_Menu_Linux": "Dodaj do menu aplikacji",
   "Setup_Fin_Menu_Linux": "Mistly jest w menu aplikacji.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly jest w menu aplikacji i na pulpicie."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly jest w menu aplikacji i na pulpicie.",
+  "Setup_Import_Titre": "Przenieś swoje ustawienia",
+  "Setup_Import_Sous": "Mistly znalazł inne launchery na tym komputerze. Wybierz jeden, aby skopiować jego ustawienia do Mistly; nic w nim się nie zmieni.",
+  "Setup_Import_Dossiers": "Folderów gry: {0}",
+  "Setup_Import_Options": "Opcje gry (klawisze, grafika, dźwięk)",
+  "Setup_Import_Serveurs": "Serwery (dodane do twojej listy)",
+  "Setup_Import_Packs": "Paczki zasobów i shadery",
+  "Setup_Import_Passer": "Pomiń",
+  "Setup_Import_En_Cours": "Przenoszenie ustawień…"
 }

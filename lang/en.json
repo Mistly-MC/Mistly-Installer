@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Couldn't write to the installation folder: {0}",
   "Setup_Menu_Linux": "Add to the applications menu",
   "Setup_Fin_Menu_Linux": "Mistly is in your applications menu.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly is in your applications menu and on your desktop."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly is in your applications menu and on your desktop.",
+  "Setup_Import_Titre": "Bring your settings",
+  "Setup_Import_Sous": "Mistly found other launchers on this PC. Pick one to copy its settings into Mistly; nothing changes in it.",
+  "Setup_Import_Dossiers": "Game folders: {0}",
+  "Setup_Import_Options": "Game settings (keybinds, video, sound)",
+  "Setup_Import_Serveurs": "Servers (added to your list)",
+  "Setup_Import_Packs": "Resource packs and shaders",
+  "Setup_Import_Passer": "Skip",
+  "Setup_Import_En_Cours": "Importing your settings…"
 }

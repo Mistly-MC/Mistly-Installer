@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "无法写入安装文件夹：{0}",
   "Setup_Menu_Linux": "添加到应用程序菜单",
   "Setup_Fin_Menu_Linux": "Mistly 已在应用程序菜单中。",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly 已在应用程序菜单和桌面上。"
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly 已在应用程序菜单和桌面上。",
+  "Setup_Import_Titre": "导入你的设置",
+  "Setup_Import_Sous": "Mistly 在这台电脑上找到了其他启动器。选择一个，把它的设置复制到 Mistly；原启动器不会有任何改动。",
+  "Setup_Import_Dossiers": "游戏文件夹：{0}",
+  "Setup_Import_Options": "游戏选项（按键、画面、声音）",
+  "Setup_Import_Serveurs": "服务器（加入你的列表）",
+  "Setup_Import_Packs": "资源包和光影",
+  "Setup_Import_Passer": "跳过",
+  "Setup_Import_En_Cours": "正在导入你的设置…"
 }

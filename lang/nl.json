@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Kan niet schrijven in de installatiemap: {0}",
   "Setup_Menu_Linux": "Toevoegen aan het programmamenu",
   "Setup_Fin_Menu_Linux": "Mistly staat in je programmamenu.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly staat in je programmamenu en op je bureaublad."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly staat in je programmamenu en op je bureaublad.",
+  "Setup_Import_Titre": "Neem je instellingen mee",
+  "Setup_Import_Sous": "Mistly heeft andere launchers op deze pc gevonden. Kies er een om de instellingen naar Mistly te kopiëren; daarin verandert niets.",
+  "Setup_Import_Dossiers": "Spelmappen: {0}",
+  "Setup_Import_Options": "Spelopties (toetsen, graphics, geluid)",
+  "Setup_Import_Serveurs": "Servers (toegevoegd aan je lijst)",
+  "Setup_Import_Packs": "Resourcepacks en shaders",
+  "Setup_Import_Passer": "Overslaan",
+  "Setup_Import_En_Cours": "Je instellingen worden overgenomen…"
 }

@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Tidak dapat menulis ke folder instalasi: {0}",
   "Setup_Menu_Linux": "Tambahkan ke menu aplikasi",
   "Setup_Fin_Menu_Linux": "Mistly ada di menu aplikasimu.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly ada di menu aplikasi dan desktopmu."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly ada di menu aplikasi dan desktopmu.",
+  "Setup_Import_Titre": "Bawa pengaturanmu",
+  "Setup_Import_Sous": "Mistly menemukan launcher lain di PC ini. Pilih satu untuk menyalin pengaturannya ke Mistly; tidak ada yang diubah di sana.",
+  "Setup_Import_Dossiers": "Folder game: {0}",
+  "Setup_Import_Options": "Opsi game (tombol, grafis, suara)",
+  "Setup_Import_Serveurs": "Server (ditambahkan ke daftarmu)",
+  "Setup_Import_Packs": "Resource pack dan shader",
+  "Setup_Import_Passer": "Lewati",
+  "Setup_Import_En_Cours": "Mengimpor pengaturanmu…"
 }

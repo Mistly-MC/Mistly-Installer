@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "Kurulum klasörüne yazılamadı: {0}",
   "Setup_Menu_Linux": "Uygulamalar menüsüne ekle",
   "Setup_Fin_Menu_Linux": "Mistly uygulamalar menünde.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly uygulamalar menünde ve masaüstünde."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly uygulamalar menünde ve masaüstünde.",
+  "Setup_Import_Titre": "Ayarlarını getir",
+  "Setup_Import_Sous": "Mistly bu bilgisayarda başka launcher'lar buldu. Ayarlarını Mistly'ye kopyalamak için birini seç; onda hiçbir şey değişmez.",
+  "Setup_Import_Dossiers": "Oyun klasörü: {0}",
+  "Setup_Import_Options": "Oyun ayarları (tuşlar, grafik, ses)",
+  "Setup_Import_Serveurs": "Sunucular (listene eklenir)",
+  "Setup_Import_Packs": "Kaynak paketleri ve shader'lar",
+  "Setup_Import_Passer": "Atla",
+  "Setup_Import_En_Cours": "Ayarların aktarılıyor…"
 }

@@ -62,5 +62,13 @@
   "Setup_Err_Ecriture": "설치 폴더에 쓸 수 없습니다: {0}",
   "Setup_Menu_Linux": "애플리케이션 메뉴에 추가",
   "Setup_Fin_Menu_Linux": "Mistly가 애플리케이션 메뉴에 있습니다.",
-  "Setup_Fin_Menu_Bureau_Linux": "Mistly가 애플리케이션 메뉴와 바탕 화면에 있습니다."
+  "Setup_Fin_Menu_Bureau_Linux": "Mistly가 애플리케이션 메뉴와 바탕 화면에 있습니다.",
+  "Setup_Import_Titre": "설정 가져오기",
+  "Setup_Import_Sous": "Mistly가 이 PC에서 다른 런처를 찾았어요. 하나를 골라 설정을 Mistly로 복사하세요. 원래 런처는 바뀌지 않아요.",
+  "Setup_Import_Dossiers": "게임 폴더: {0}",
+  "Setup_Import_Options": "게임 설정 (키, 그래픽, 소리)",
+  "Setup_Import_Serveurs": "서버 (내 목록에 추가)",
+  "Setup_Import_Packs": "리소스 팩과 셰이더",
+  "Setup_Import_Passer": "건너뛰기",
+  "Setup_Import_En_Cours": "설정을 가져오는 중…"
 }
