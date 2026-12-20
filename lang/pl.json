@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Serwery (dodane do twojej listy)",
   "Setup_Import_Packs": "Paczki zasobów i shadery",
   "Setup_Import_Passer": "Pomiń",
-  "Setup_Import_En_Cours": "Przenoszenie ustawień…"
+  "Setup_Import_En_Cours": "Przenoszenie ustawień…",
+  "Setup_Maj_Bouton": "Aktualizuj ({0})",
+  "Setup_Maj_EnCours": "Aktualizowanie instalatora…",
+  "Setup_Maj_Reessayer": "Błąd, spróbuj ponownie"
 }

@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Сервери (додадуться до твого списку)",
   "Setup_Import_Packs": "Ресурспаки й шейдери",
   "Setup_Import_Passer": "Пропустити",
-  "Setup_Import_En_Cours": "Перенесення налаштувань…"
+  "Setup_Import_En_Cours": "Перенесення налаштувань…",
+  "Setup_Maj_Bouton": "Оновити ({0})",
+  "Setup_Maj_EnCours": "Оновлення інсталятора…",
+  "Setup_Maj_Reessayer": "Помилка, повторити"
 }

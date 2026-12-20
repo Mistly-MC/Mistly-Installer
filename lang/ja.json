@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "サーバー（リストに追加）",
   "Setup_Import_Packs": "リソースパックとシェーダー",
   "Setup_Import_Passer": "スキップ",
-  "Setup_Import_En_Cours": "設定を引き継いでいます…"
+  "Setup_Import_En_Cours": "設定を引き継いでいます…",
+  "Setup_Maj_Bouton": "更新（{0}）",
+  "Setup_Maj_EnCours": "インストーラーを更新中…",
+  "Setup_Maj_Reessayer": "失敗しました、再試行"
 }

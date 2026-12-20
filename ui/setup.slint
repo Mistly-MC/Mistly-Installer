@@ -455,6 +455,11 @@ export component FenetreSetup inherits Window {
     callback deplacer();
     callback reduire();
     callback fermer();
+    /// une version plus récente de l'installateur ("" : aucune)
+    in property <string> maj-version;
+    /// 0 proposée · 1 en cours · 2 échec
+    in property <int> maj-etat;
+    callback mettre-a-jour();
 
     // horloge de l'animation
     property <duration> temps;
@@ -509,6 +514,32 @@ export component FenetreSetup inherits Window {
                     vertical-alignment: center;
                 }
                 Rectangle { horizontal-stretch: 1; }
+                // nouvelle version de l'installateur (pas pendant une installation)
+                if root.maj-version != "" && root.etape != 1: VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        height: 30px;
+                        width: maj-texte.preferred-width + 26px;
+                        border-radius: 15px;
+                        background: root.maj-etat == 1 ? C.controle : maj-zone.has-hover ? #FFFFFF : C.actif;
+                        animate background { duration: 180ms; }
+                        maj-texte := Text {
+                            text: root.maj-etat == 1 ? root.tr("Setup_Maj_EnCours")
+                                : root.maj-etat == 2 ? root.tr("Setup_Maj_Reessayer")
+                                : root.tr1("Setup_Maj_Bouton", root.maj-version);
+                            font-size: 12px;
+                            font-weight: 500;
+                            color: root.maj-etat == 1 ? C.encre-2 : C.sur-actif;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        maj-zone := TouchArea {
+                            enabled: root.maj-etat != 1;
+                            mouse-cursor: self.enabled ? pointer : default;
+                            clicked => { root.mettre-a-jour(); }
+                        }
+                    }
+                }
                 // les trois diapositives
                 if root.diapo > 0: HorizontalLayout {
                     spacing: 6px;

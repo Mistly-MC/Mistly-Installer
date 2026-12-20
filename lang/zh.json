@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "服务器（加入你的列表）",
   "Setup_Import_Packs": "资源包和光影",
   "Setup_Import_Passer": "跳过",
-  "Setup_Import_En_Cours": "正在导入你的设置…"
+  "Setup_Import_En_Cours": "正在导入你的设置…",
+  "Setup_Maj_Bouton": "更新（{0}）",
+  "Setup_Maj_EnCours": "正在更新安装程序…",
+  "Setup_Maj_Reessayer": "失败，重试"
 }

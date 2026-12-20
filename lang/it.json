@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Server (aggiunti alla tua lista)",
   "Setup_Import_Packs": "Pacchetti di risorse e shader",
   "Setup_Import_Passer": "Salta",
-  "Setup_Import_En_Cours": "Importazione delle impostazioni…"
+  "Setup_Import_En_Cours": "Importazione delle impostazioni…",
+  "Setup_Maj_Bouton": "Aggiorna ({0})",
+  "Setup_Maj_EnCours": "Aggiornamento dell'installer…",
+  "Setup_Maj_Reessayer": "Errore, riprova"
 }

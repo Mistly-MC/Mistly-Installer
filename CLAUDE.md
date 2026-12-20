@@ -2,7 +2,7 @@
 
 L'installateur de Mistly Launcher pour Windows (`Mistly-Setup.exe`) et Linux (`Mistly-Setup`), en Rust avec une fenêtre Slint (rendu logiciel). Repo : Mistly-MC/Mistly-Installer. Le launcher est dans Mistly-MC/Mistly-Launcher (il a son propre `CLAUDE.md`).
 
-Il ne contient pas le launcher : langue, puis canal (Release / Bêta / Dev build, versions lues sur `https://mistly.cc/api/launcher/channels` de Mistly-Web), puis dossier et raccourcis ; il télécharge l'archive du canal (zip Windows, ou tar.gz Linux), vérifie `.sha256` et `.minisig`, écrit la langue et le canal dans `reglages.json` du launcher. Il installe, met à jour, répare et désinstalle (en gardant ou non les données).
+Il ne contient pas le launcher : langue, puis canal (Release / Bêta / Dev build, versions lues sur `https://mistly.cc/api/launcher/channels` de Mistly-Web), puis dossier et raccourcis ; il télécharge l'archive du canal (zip Windows, ou tar.gz Linux), vérifie `.sha256` et `.minisig`, écrit la langue et le canal dans `reglages.json` du launcher. Il installe, met à jour, répare et désinstalle (en gardant ou non les données). Il se met aussi à jour lui-même (`src/auto_maj.rs`) : au démarrage, il demande à GitHub la dernière release de Mistly-Installer ; si elle est plus récente, un bouton de la barre du haut la télécharge (vérifiée par son `.sha256`), remplace l’exe et le relance. En développement, seulement avec `MISTLY_SETUP_FAUSSE_VERSION=<version>`.
 
 ## Compiler
 
