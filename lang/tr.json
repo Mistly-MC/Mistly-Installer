@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Sunucular (listene eklenir)",
   "Setup_Import_Packs": "Kaynak paketleri ve shader'lar",
   "Setup_Import_Passer": "Atla",
-  "Setup_Import_En_Cours": "Ayarların aktarılıyor…"
+  "Setup_Import_En_Cours": "Ayarların aktarılıyor…",
+  "Setup_Maj_Bouton": "Güncelle ({0})",
+  "Setup_Maj_EnCours": "Yükleyici güncelleniyor…",
+  "Setup_Maj_Reessayer": "Başarısız, tekrar dene"
 }

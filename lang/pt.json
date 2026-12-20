@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Servidores (adicionados à sua lista)",
   "Setup_Import_Packs": "Pacotes de recursos e shaders",
   "Setup_Import_Passer": "Pular",
-  "Setup_Import_En_Cours": "Importando suas configurações…"
+  "Setup_Import_En_Cours": "Importando suas configurações…",
+  "Setup_Maj_Bouton": "Atualizar ({0})",
+  "Setup_Maj_EnCours": "Atualizando o instalador…",
+  "Setup_Maj_Reessayer": "Falhou, tentar de novo"
 }

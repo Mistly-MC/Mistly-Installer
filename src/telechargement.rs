@@ -88,7 +88,7 @@ fn lire_canaux_pour(json: &str, systeme: &str) -> Option<[Option<Cible>; 3]> {
     canaux.iter().any(Option::is_some).then_some(canaux)
 }
 
-fn client() -> Result<reqwest::blocking::Client, reqwest::Error> {
+pub(crate) fn client() -> Result<reqwest::blocking::Client, reqwest::Error> {
     reqwest::blocking::Client::builder()
         .user_agent(concat!("Mistly-Setup/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(std::time::Duration::from_secs(15))

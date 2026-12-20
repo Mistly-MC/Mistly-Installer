@@ -26,6 +26,7 @@
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod auto_maj;
 mod import;
 mod installation;
 mod telechargement;
@@ -145,6 +146,9 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         return Ok(());
     }
+
+    // l'exe d'avant une mise à jour de l'installateur
+    std::thread::spawn(auto_maj::nettoyer);
 
     let textes = Arc::new(lire_textes());
     let (langue_enregistree, canal_enregistre) = installation::lire_reglages();
@@ -389,6 +393,47 @@ fn main() -> Result<(), slint::PlatformError> {
             let _ = f.hide();
         }
     });
+
+    // ── mise à jour de l'installateur lui-même (pas pendant une désinstallation directe ; en
+    // développement, seulement avec MISTLY_SETUP_FAUSSE_VERSION, la version à faire croire) ──
+    let actuelle = std::env::var("MISTLY_SETUP_FAUSSE_VERSION")
+        .ok()
+        .filter(|_| cfg!(debug_assertions));
+    if !desinstaller && (!cfg!(debug_assertions) || actuelle.is_some()) {
+        let actuelle = actuelle.unwrap_or_else(|| installation::VERSION.to_string());
+        let nouvelle: Arc<Mutex<Option<auto_maj::Nouvelle>>> = Arc::default();
+        let faible = fenetre.as_weak();
+        let n = nouvelle.clone();
+        std::thread::spawn(move || {
+            if let Some(trouvee) = auto_maj::chercher(&actuelle) {
+                let version = trouvee.version.clone();
+                *n.lock().unwrap() = Some(trouvee);
+                let _ = faible.upgrade_in_event_loop(move |f| f.set_maj_version(version.into()));
+            }
+        });
+        let faible = fenetre.as_weak();
+        fenetre.on_mettre_a_jour(move || {
+            let Some(f) = faible.upgrade() else { return };
+            let Some(cible) = nouvelle.lock().unwrap().clone() else {
+                return;
+            };
+            f.set_maj_etat(1);
+            let faible = faible.clone();
+            std::thread::spawn(move || {
+                let resultat = auto_maj::installer(&cible);
+                let _ = faible.upgrade_in_event_loop(move |f| match resultat {
+                    // le nouvel installateur est ouvert : celui-ci se ferme
+                    Ok(()) => {
+                        let _ = f.hide();
+                    }
+                    Err(e) => {
+                        eprintln!("Mise à jour de l'installateur : {e}");
+                        f.set_maj_etat(2);
+                    }
+                });
+            });
+        });
+    }
 
     // les versions sont demandées tout de suite : elles sont prêtes à la deuxième diapositive
     fenetre.invoke_charger_canaux();

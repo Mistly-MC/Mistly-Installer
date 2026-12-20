@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Servers (added to your list)",
   "Setup_Import_Packs": "Resource packs and shaders",
   "Setup_Import_Passer": "Skip",
-  "Setup_Import_En_Cours": "Importing your settings…"
+  "Setup_Import_En_Cours": "Importing your settings…",
+  "Setup_Maj_Bouton": "Update to {0}",
+  "Setup_Maj_EnCours": "Updating the installer…",
+  "Setup_Maj_Reessayer": "Update failed, try again"
 }

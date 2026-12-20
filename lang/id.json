@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Server (ditambahkan ke daftarmu)",
   "Setup_Import_Packs": "Resource pack dan shader",
   "Setup_Import_Passer": "Lewati",
-  "Setup_Import_En_Cours": "Mengimpor pengaturanmu…"
+  "Setup_Import_En_Cours": "Mengimpor pengaturanmu…",
+  "Setup_Maj_Bouton": "Perbarui ({0})",
+  "Setup_Maj_EnCours": "Memperbarui penginstal…",
+  "Setup_Maj_Reessayer": "Gagal, coba lagi"
 }

@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "서버 (내 목록에 추가)",
   "Setup_Import_Packs": "리소스 팩과 셰이더",
   "Setup_Import_Passer": "건너뛰기",
-  "Setup_Import_En_Cours": "설정을 가져오는 중…"
+  "Setup_Import_En_Cours": "설정을 가져오는 중…",
+  "Setup_Maj_Bouton": "업데이트 ({0})",
+  "Setup_Maj_EnCours": "설치 프로그램 업데이트 중…",
+  "Setup_Maj_Reessayer": "실패, 다시 시도"
 }

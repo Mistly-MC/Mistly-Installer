@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Servers (toegevoegd aan je lijst)",
   "Setup_Import_Packs": "Resourcepacks en shaders",
   "Setup_Import_Passer": "Overslaan",
-  "Setup_Import_En_Cours": "Je instellingen worden overgenomen…"
+  "Setup_Import_En_Cours": "Je instellingen worden overgenomen…",
+  "Setup_Maj_Bouton": "Bijwerken ({0})",
+  "Setup_Maj_EnCours": "Installatieprogramma bijwerken…",
+  "Setup_Maj_Reessayer": "Mislukt, opnieuw proberen"
 }

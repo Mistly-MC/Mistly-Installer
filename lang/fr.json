@@ -70,5 +70,8 @@
   "Setup_Import_Serveurs": "Serveurs (ajoutés à ta liste)",
   "Setup_Import_Packs": "Packs de ressources et shaders",
   "Setup_Import_Passer": "Passer",
-  "Setup_Import_En_Cours": "Import de tes réglages…"
+  "Setup_Import_En_Cours": "Import de tes réglages…",
+  "Setup_Maj_Bouton": "Mettre à jour ({0})",
+  "Setup_Maj_EnCours": "Mise à jour de l'installateur…",
+  "Setup_Maj_Reessayer": "Échec, réessayer la mise à jour"
 }
