@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ███╗   ███╗██╗███████╗████████╗██╗     ██╗   ██╗
+  ████╗ ████║██║██╔════╝╚══██╔══╝██║     ╚██╗ ██╔╝
+  ██╔████╔██║██║███████╗   ██║   ██║      ╚████╔╝
+  ██║╚██╔╝██║██║╚════██║   ██║   ██║       ╚██╔╝
+  ██║ ╚═╝ ██║██║███████║   ██║   ███████╗   ██║
+  ╚═╝     ╚═╝╚═╝╚══════╝   ╚═╝   ╚══════╝   ╚═╝
+
+  Mistly Launcher · https://mistly.cc
+  Code : https://github.com/Mistly-MC/Mistly-Installer
+  Discord : https://discord.mistly.cc
+  Contact : hi@mistly.cc
+  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
+
+  Mistly-Setup.msi : l'installateur en paquet Windows Installer, pour ceux qui préfèrent un .msi
+  (outils de déploiement, stratégies). Il ne contient que Mistly-Setup.exe : il le pose dans
+  %LOCALAPPDATA%\Programs\Mistly-Setup (pour l'utilisateur, sans droits administrateur), puis
+  l'ouvre, et c'est lui qui installe le launcher comme d'habitude (langue, canal, dossier).
+  Le paquet reste caché d'« Applications installées » (ARPSYSTEMCOMPONENT) : le launcher y a déjà
+  sa propre entrée, écrite par Mistly-Setup.
+
+  Compilé par le workflow Release (WiX 5) :
+    wix build msi/Mistly-Setup.wxs -arch x64 -d Version=x.y.z -d Exe=target/release/Mistly-Setup.exe -o Mistly-Setup-x.y.z.msi
+
+  UpgradeCode : ne jamais le changer (c'est lui qui remplace l'ancienne version du .msi).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Mistly Launcher Installer" Manufacturer="Mistly" Version="$(Version)"
+           UpgradeCode="BE029E8B-B7B8-4657-8DDB-526C54F072F7" Scope="perUser" Compressed="yes" Language="1033">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer Mistly Launcher Installer is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="icone.ico" SourceFile="assets\icone.ico" />
+    <Property Id="ARPPRODUCTICON" Value="icone.ico" />
+    <Property Id="ARPSYSTEMCOMPONENT" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="DossierPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Mistly-Setup" />
+      </Directory>
+    </StandardDirectory>
+
+    <Component Id="Setup" Directory="INSTALLFOLDER" Guid="980518F4-96DF-48B2-8B68-C331CA1C87D2">
+      <File Id="MistlySetupExe" Name="Mistly-Setup.exe" Source="$(Exe)" KeyPath="no" />
+      <!-- installation pour l'utilisateur : la clé du composant est une valeur de registre (ICE38) -->
+      <RegistryValue Root="HKCU" Key="Software\Mistly\Mistly-Setup" Name="msi" Type="integer" Value="1" KeyPath="yes" />
+      <RemoveFolder Id="RetirerInstallation" Directory="INSTALLFOLDER" On="uninstall" />
+      <RemoveFolder Id="RetirerPrograms" Directory="DossierPrograms" On="uninstall" />
+    </Component>
+
+    <!-- à la fin, Mistly-Setup s'ouvre (pas en installation silencieuse /qn, où personne ne le verrait) -->
+    <CustomAction Id="OuvrirSetup" FileRef="MistlySetupExe" ExeCommand="" Return="asyncNoWait" Impersonate="yes" />
+    <InstallExecuteSequence>
+      <Custom Action="OuvrirSetup" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt;= 3" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

@@ -14,11 +14,12 @@ HOME=$(mktemp -d) cargo test -- --ignored --nocapture   # Linux : vraie installa
 ```
 
 - CI (`.github/workflows/ci.yml`) à chaque push et PR, sous Windows et Linux : `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
-- Release : pousser un tag `x.y.z` (sans `v`, égal à `version` de `Cargo.toml`), ou le bouton « Run workflow » du workflow Release sur `main`. Elle publie `Mistly-Setup-x.y.z.exe` et `Mistly-Setup.exe` (nom fixe), puis, compilés sous Ubuntu 22.04, `Mistly-Setup-x.y.z-linux-x86_64.tar.gz` et `Mistly-Setup-linux-x86_64.tar.gz`. Toujours demander avant de publier : le site propose l'installateur aux joueurs.
+- Release : pousser un tag `x.y.z` (sans `v`, égal à `version` de `Cargo.toml`), ou le bouton « Run workflow » du workflow Release sur `main`. Elle publie `Mistly-Setup-x.y.z.exe` et `Mistly-Setup.exe` (nom fixe), les mêmes en `.msi` (`Mistly-Setup-x.y.z.msi`, `Mistly-Setup.msi` : WiX 5 depuis `msi/Mistly-Setup.wxs` ; le paquet pose `Mistly-Setup.exe` dans `%LOCALAPPDATA%\Programs\Mistly-Setup` puis l'ouvre, hors `/qn`), puis, compilés sous Ubuntu 22.04, `Mistly-Setup-x.y.z-linux-x86_64.tar.gz` et `Mistly-Setup-linux-x86_64.tar.gz`. Toujours demander avant de publier : le site propose l'installateur aux joueurs.
 
 ## Ce qui ne doit pas changer
 
 - `CLE` dans `src/installation.rs` : l'AppId de l'ancien installateur Inno Setup. L'entrée d'« Applications installées » garde cette clé, c'est ainsi que les anciennes installations sont reconnues.
+- `UpgradeCode` dans `msi/Mistly-Setup.wxs` : c'est lui qui fait remplacer l'ancien `.msi` par le nouveau.
 - `CLE_PUBLIQUE` dans `src/telechargement.rs` : la même que `app_info::CLE_PUBLIQUE_MAJ` du launcher. Si le launcher change de clé, la changer ici aussi.
 - La structure installée (`<dossier>\Misty-<version>\Misty.exe`, le lanceur fixe `<dossier>\Misty.exe`, `%LOCALAPPDATA%\Misty` ; Linux : `~/.local/share/Mistly-Launcher/Misty-<version>/Misty`, `~/.local/share/Mistly-Launcher/Misty`, `~/.local/share/Misty`, et `mistly.desktop` dans `~/.local/share/applications`) : c'est celle que la mise à jour automatique du launcher attend. Les noms « Misty » restent (exe, dossiers, AppId, licence) ; le nom affiché est « Mistly Launcher ».
 
