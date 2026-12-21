@@ -10,7 +10,7 @@ cargo test           # offline tests
 cargo build --release   # target/release/Mistly-Setup.exe
 ```
 
-Releases: push a tag `x.y.z` equal to `version` in `Cargo.toml`, or use "Run workflow" on the Release workflow. Each release has `Mistly-Setup-x.y.z.exe` and `Mistly-Setup.exe`, plus `Mistly-Setup-x.y.z-linux-x86_64.tar.gz` and `Mistly-Setup-linux-x86_64.tar.gz`.
+Releases: push a tag `x.y.z` equal to `version` in `Cargo.toml`, or use "Run workflow" on the Release workflow. Each release has `Mistly-Setup-x.y.z.exe` and `Mistly-Setup.exe`, the same as `.msi` packages (built with WiX 5 from `msi/Mistly-Setup.wxs`: it puts `Mistly-Setup.exe` in `%LOCALAPPDATA%\Programs\Mistly-Setup` and opens it), plus `Mistly-Setup-x.y.z-linux-x86_64.tar.gz` and `Mistly-Setup-linux-x86_64.tar.gz`.
 
 On Linux the launcher goes to `~/.local/share/Mistly-Launcher`, with an entry in the applications menu (and on the desktop if chosen):
 

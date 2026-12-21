@@ -379,6 +379,24 @@ fn main() -> Result<(), slint::PlatformError> {
                 let _ = w.drag_window();
             });
         }
+        // Linux : le gestionnaire de fenêtres prend la souris pendant le déplacement, et Slint ne
+        // reçoit jamais le relâchement du bouton. La barre du haut resterait « appuyée » et
+        // prendrait tous les clics : plus aucun bouton ne marcherait (issue Mistly-Launcher#147).
+        // On lui donne nous-mêmes le relâchement, au tour suivant de la boucle (comme le launcher).
+        #[cfg(not(windows))]
+        {
+            let faible = faible.clone();
+            slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                if let Some(f) = faible.upgrade() {
+                    let _ = f.window().dispatch_event_with_result(
+                        slint::platform::WindowEvent::PointerReleased {
+                            position: slint::LogicalPosition::new(1.0, 1.0),
+                            button: slint::platform::PointerEventButton::Left,
+                        },
+                    );
+                }
+            });
+        }
     });
     let faible = fenetre.as_weak();
     fenetre.on_reduire(move || {
