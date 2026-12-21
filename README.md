@@ -1,6 +1,26 @@
+<div align="center">
+
+<img src="https://mistly.cc/assets/icone.png" alt="Mistly" width="110" />
+
 # Mistly Installer
 
-The installer of [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher) for Windows (`Mistly-Setup.exe`) and Linux (`Mistly-Setup`), written in Rust with a Slint window.
+**Installs Mistly Launcher, light as the mist.**
+
+The installer of [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher) for Windows (`Mistly-Setup.exe`, also as `.msi`) and Linux (`Mistly-Setup`), written in Rust with a [Slint](https://slint.dev) window.
+
+[![Website](https://img.shields.io/badge/website-mistly.cc-8ab4f8?style=flat-square)](https://mistly.cc/)
+[![Version](https://img.shields.io/github/v/release/Mistly-MC/Mistly-Installer?label=version&style=flat-square)](https://github.com/Mistly-MC/Mistly-Installer/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Mistly-MC/Mistly-Installer/total?style=flat-square)](https://github.com/Mistly-MC/Mistly-Installer/releases)
+[![Rust](https://img.shields.io/badge/written%20in-Rust-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
+[![Slint](https://img.shields.io/badge/UI-Slint-2379F4?style=flat-square)](https://slint.dev)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square&logo=windows)](https://mistly.cc/#download)
+[![Linux](https://img.shields.io/badge/Linux-x86__64-FCC624?style=flat-square&logo=linux&logoColor=black)](https://mistly.cc/#download)
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.mistly.cc)
+[![License](https://img.shields.io/badge/license-Misty%20(no%20resale)-blue?style=flat-square)](LICENSE.txt)
+
+[**Download**](https://mistly.cc/#download) · [**Docs**](https://mistly.cc/docs) · [**Releases**](https://github.com/Mistly-MC/Mistly-Installer/releases) · [**Discord**](https://discord.mistly.cc) · [**Contact**](mailto:hi@mistly.cc) · [**Launcher**](https://github.com/Mistly-MC/Mistly-Launcher)
+
+</div>
 
 It does not contain the launcher. It asks for the language, the channel (Release, Beta or Dev build, read from `https://mistly.cc/api/launcher/channels`), the folder and the shortcuts, then downloads the archive of that channel (Windows zip or Linux tar.gz), checks its `.sha256` and `.minisig`, and installs it. It also updates, repairs and uninstalls (keeping the data or not). One installer therefore installs every launcher version, past or future.
 
