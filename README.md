@@ -20,6 +20,12 @@ The installer of [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher)
 
 [**Download**](https://mistly.cc/#download) · [**Docs**](https://mistly.cc/docs) · [**Releases**](https://github.com/Mistly-MC/Mistly-Installer/releases) · [**Discord**](https://discord.mistly.cc) · [**Contact**](mailto:hi@mistly.cc) · [**Launcher**](https://github.com/Mistly-MC/Mistly-Launcher)
 
+**Live status**
+
+[![Status](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMistly-MC%2FMistly-Status%2Fmain%2Fbadges/status.json&style=flat-square)](https://mistly-mc.github.io/Mistly-Status)
+[![Website](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMistly-MC%2FMistly-Status%2Fmain%2Fbadges/website.json&style=flat-square)](https://mistly-mc.github.io/Mistly-Status/history/website)
+[![Launcher updates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMistly-MC%2FMistly-Status%2Fmain%2Fbadges/launcher-updates.json&style=flat-square)](https://mistly-mc.github.io/Mistly-Status/history/launcher-updates)
+
 </div>
 
 It does not contain the launcher. It asks for the language, the channel (Release, Beta or Dev build, read from `https://mistly.cc/api/launcher/channels`), the folder and the shortcuts, then downloads the archive of that channel (Windows zip or Linux tar.gz), checks its `.sha256` and `.minisig`, and installs it. It also updates, repairs and uninstalls (keeping the data or not). One installer therefore installs every launcher version, past or future.
