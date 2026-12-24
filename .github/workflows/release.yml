@@ -119,7 +119,8 @@ jobs:
   # macOS : un seul exe pour les puces Apple et Intel, signé « ad hoc » (pas de certificat Apple)
   macos:
     needs: publier
-    runs-on: macos-latest
+    # Mac Intel : ceux à puce Apple manquent souvent chez GitHub (l'exe reste universel)
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
