@@ -1,5 +1,5 @@
 # Vérifications de chaque PR et de chaque push sur main, sous Windows (la cible de
-# l'installateur) et sous Linux : format, clippy (avertissements = erreurs), tests. Pas sur les
+# l'installateur), sous Linux et sous macOS : format, clippy (avertissements = erreurs), tests. Pas sur les
 # autres branches ni les tags : la PR les vérifie déjà (sinon deux fois les mêmes vérifications).
 name: CI
 
@@ -23,7 +23,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04]
+        # Mac Intel : les Mac à puce Apple de GitHub manquent souvent, et le job ne démarre alors jamais.
+        # L'application construite est de toute façon universelle.
+        os: [windows-latest, ubuntu-22.04, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +42,8 @@ jobs:
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
 
       - name: Format
         run: cargo fmt --all --check
@@ -49,3 +53,50 @@ jobs:
 
       - name: Tests
         run: cargo test
+
+      # l'application et l'image disque se fabriquent (elles ne sont publiées que par release.yml)
+      - name: Application macOS
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          bash scripts/build-macos.sh
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/image" publish/Mistly-Setup-macos-universal.dmg
+          codesign --verify --strict "$RUNNER_TEMP/image/Mistly Setup.app"
+          lipo -archs "$RUNNER_TEMP/image/Mistly Setup.app/Contents/MacOS/Mistly-Setup"
+          # elle s'ouvre depuis l'image disque, comme chez un joueur, et reste ouverte
+          open "$RUNNER_TEMP/image/Mistly Setup.app"
+          sleep 10
+          pgrep -x Mistly-Setup
+          screencapture -x publish/capture.png || true
+          pkill -x Mistly-Setup
+          sleep 2
+          hdiutil detach -quiet "$RUNNER_TEMP/image"
+
+      # une vraie installation dans /Applications (celle du runner), dès que le site propose une
+      # version macOS
+      - name: Installation macOS
+        if: runner.os == 'macOS'
+        run: |
+          if ! curl -fsS https://mistly.cc/api/launcher/channels | jq -e 'any(.[]; .macos != null)' > /dev/null; then
+            echo "::notice::mistly.cc ne propose pas encore de version macOS : installation non essayée"
+            exit 0
+          fi
+          cargo test -- --ignored --nocapture installe_la_derniere_version
+          codesign --verify --strict "/Applications/Mistly Launcher.app"
+          plutil -p "/Applications/Mistly Launcher.app/Contents/Info.plist"
+          # pour information : le launcher installé s'ouvre-t-il sur ce Mac ?
+          open "/Applications/Mistly Launcher.app" || true
+          sleep 15
+          if pgrep -x Misty; then echo "::notice::Mistly Launcher est ouvert"; else echo "::warning::Mistly Launcher ne s'est pas ouvert"; fi
+          screencapture -x publish/launcher.png || true
+          pkill -x Misty || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && runner.os == 'macOS'
+        with:
+          name: Mistly-Setup-macos
+          path: |
+            publish/Mistly-Setup-macos-universal.dmg
+            publish/capture.png
+            publish/launcher.png
+          retention-days: 7

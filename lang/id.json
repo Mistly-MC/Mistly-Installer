@@ -23,6 +23,8 @@
   "Setup_Bureau": "Buat pintasan di desktop",
   "Setup_Menu": "Tambahkan ke menu Start",
   "Setup_Barre_Note": "Untuk menyematkan Mistly ke taskbar, klik kanan di menu Start setelah pemasangan.",
+  "Setup_Dock_Note": "Agar Mistly tetap di Dock, klik kanan ikonnya saat terbuka, lalu Opsi → Simpan di Dock.",
+  "Setup_Fin_Mac": "Mistly ada di {0}. Untuk menghapusnya, buka lagi penginstal ini.",
   "Setup_Accepte": "Saya menerima ketentuan penggunaan, kebijakan privasi, dan Misty License.",
   "Setup_Lien_Conditions": "Ketentuan",
   "Setup_Lien_Confidentialite": "Privasi",

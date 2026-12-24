@@ -23,6 +23,8 @@
   "Setup_Bureau": "デスクトップにショートカットを作成",
   "Setup_Menu": "スタートメニューに追加",
   "Setup_Barre_Note": "タスクバーにピン留めするには、インストール後にスタートメニューで Mistly を右クリックしてください。",
+  "Setup_Dock_Note": "Mistly を Dock に残すには、起動中にアイコンを右クリックし、「オプション」→「Dock に追加」を選びます。",
+  "Setup_Fin_Mac": "Mistly は {0} にあります。削除するには、このインストーラーをもう一度開いてください。",
   "Setup_Accepte": "利用規約、プライバシーポリシー、Misty License に同意します。",
   "Setup_Lien_Conditions": "規約",
   "Setup_Lien_Confidentialite": "プライバシー",

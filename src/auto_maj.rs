@@ -17,7 +17,9 @@
 //!
 //! Windows ne laisse pas écraser un exe qui tourne, mais le laisse renommer : l'ancien devient
 //! `Mistly-Setup.exe.old`, supprimé au démarrage suivant. Sous Linux, le nouveau remplace
-//! l'ancien d'un coup (`rename`).
+//! l'ancien d'un coup (`rename`). Sous macOS, l'installateur est souvent ouvert depuis son image
+//! disque, où rien ne s'écrit : la nouvelle application est posée dans un dossier temporaire, et
+//! ouverte de là.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -29,6 +31,8 @@ const URL_DERNIERE: &str =
 /// L'exe de l'installateur dans la release (nom fixe), et l'archive sous Linux.
 const NOM_ASSET: &str = if cfg!(windows) {
     "Mistly-Setup.exe"
+} else if cfg!(target_os = "macos") {
+    "Mistly-Setup-macos-universal.tar.gz"
 } else {
     "Mistly-Setup-linux-x86_64.tar.gz"
 };
@@ -75,6 +79,7 @@ fn lire_release(json: &str) -> Option<Nouvelle> {
 
 /// Télécharge et vérifie la nouvelle version, la met à la place de cet exe et la relance.
 /// Ok : le nouvel installateur est lancé, celui-ci doit se fermer.
+#[cfg(not(target_os = "macos"))]
 pub fn installer(nouvelle: &Nouvelle) -> Result<(), String> {
     let octets = telecharger(nouvelle)?;
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
@@ -87,7 +92,37 @@ pub fn installer(nouvelle: &Nouvelle) -> Result<(), String> {
     Ok(())
 }
 
-/// Le nouvel exe, téléchargé et vérifié.
+/// L'application de l'installateur (macOS).
+#[cfg(target_os = "macos")]
+const APPLICATION: &str = "Mistly Setup.app";
+
+/// macOS : la nouvelle application, dans un dossier temporaire à elle, puis ouverte.
+#[cfg(target_os = "macos")]
+pub fn installer(nouvelle: &Nouvelle) -> Result<(), String> {
+    let archive = telecharger(nouvelle)?;
+    let dossier = std::env::temp_dir().join(format!(
+        "mistly-setup-{}-{}",
+        nouvelle.version,
+        std::process::id()
+    ));
+    let application = crate::application::installer(&archive, APPLICATION, &dossier)
+        .map_err(|e| e.to_string())?;
+    // -n : une nouvelle fenêtre, pas celle-ci
+    let ouverte = std::process::Command::new("/usr/bin/open")
+        .arg("-n")
+        .arg(&application)
+        .arg("--args")
+        .args(std::env::args().skip(1))
+        .status()
+        .map_err(|e| e.to_string())?;
+    if ouverte.success() {
+        Ok(())
+    } else {
+        Err(format!("open : {ouverte}"))
+    }
+}
+
+/// Le nouvel exe (macOS : l'archive de l'application), téléchargé et vérifié.
 fn telecharger(nouvelle: &Nouvelle) -> Result<Vec<u8>, String> {
     let client = crate::telechargement::client().map_err(|e| e.to_string())?;
     let recevoir = |url: &str| -> Result<Vec<u8>, String> {
@@ -111,7 +146,7 @@ fn telecharger(nouvelle: &Nouvelle) -> Result<Vec<u8>, String> {
     let sha256 = String::from_utf8(recevoir(&format!("{}.sha256", nouvelle.url))?)
         .map_err(|e| e.to_string())?;
     verifier(&octets, &sha256)?;
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     let octets = extraire(&octets)?;
 
     Ok(octets)
@@ -132,7 +167,7 @@ fn verifier(octets: &[u8], sha256: &str) -> Result<(), String> {
 }
 
 /// Linux : l'exe `Mistly-Setup` dans le .tar.gz.
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn extraire(archive: &[u8]) -> Result<Vec<u8>, String> {
     let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(archive));
     for entree in tar.entries().map_err(|e| e.to_string())? {
@@ -155,6 +190,7 @@ fn chemin_ancien(exe: &Path) -> PathBuf {
 }
 
 /// Met `octets` à la place de `exe` (l'exe qui tourne).
+#[cfg(not(target_os = "macos"))]
 fn remplacer(exe: &Path, octets: &[u8]) -> Result<(), String> {
     let mut nouveau = exe.as_os_str().to_owned();
     nouveau.push(".new");
@@ -235,6 +271,7 @@ mod tests {
         assert!(verifier(b"hello", "").is_err());
     }
 
+    #[cfg(not(target_os = "macos"))]
     #[test]
     fn remplace_l_exe() {
         let dossier = std::env::temp_dir().join(format!("mistly-setup-maj-{}", std::process::id()));

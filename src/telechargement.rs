@@ -16,7 +16,7 @@
 //! L'installateur ne contient pas le launcher : il demande au site la dernière version de chaque
 //! canal (`https://mistly.cc/api/launcher/channels`, voir Mistly-Web `routes::api_canaux`), puis
 //! télécharge son archive (Windows : `Misty-<version>.zip` ; Linux :
-//! `Misty-<version>-linux-x86_64.tar.gz`). Un installateur ancien installe donc
+//! `Misty-<version>-linux-x86_64.tar.gz` ; macOS : `Misty-<version>-macos-universal.tar.gz`). Un installateur ancien installe donc
 //! toujours la dernière version. Comme pour la mise à jour automatique
 //! (Mistly-Launcher, crates/misty-core/src/systeme/update.rs), rien n'est installé sans vérifier l'empreinte
 //! (`<zip>.sha256`) et la signature (`<zip>.minisig`, clé `CLE_PUBLIQUE`) de l'archive.
@@ -66,7 +66,13 @@ pub struct Cible {
 pub const CANAUX: [&str; 3] = ["release", "beta", "dev"];
 
 /// L'archive de ce système dans la réponse du site.
-pub const SYSTEME: &str = if cfg!(windows) { "windows" } else { "linux" };
+pub const SYSTEME: &str = if cfg!(windows) {
+    "windows"
+} else if cfg!(target_os = "macos") {
+    "macos"
+} else {
+    "linux"
+};
 
 /// Lit la réponse du site : la cible de ce système pour chaque canal (None si le canal n'en a pas).
 pub fn lire_canaux(json: &str) -> Option<[Option<Cible>; 3]> {
@@ -121,10 +127,17 @@ fn texte(client: &reqwest::blocking::Client, url: &str) -> Result<String, Erreur
 
 /// Ce que l'installateur prend dans l'archive : l'exe du launcher, et son icône (Linux : celle des
 /// raccourcis .desktop).
+#[cfg(not(target_os = "macos"))]
 #[derive(Debug, Clone, PartialEq)]
 pub struct Paquet {
     pub exe: Vec<u8>,
     pub icone: Option<Vec<u8>>,
+}
+
+/// macOS : l'archive vérifiée, avec l'application entière dedans (application.rs la sort).
+#[cfg(target_os = "macos")]
+pub struct Paquet {
+    pub archive: Vec<u8>,
 }
 
 /// Télécharge et vérifie l'archive de `cible`, puis en sort le launcher. `avancement` reçoit la
@@ -167,7 +180,16 @@ pub fn telecharger(cible: &Cible, avancement: impl Fn(f32)) -> Result<Paquet, Er
     verifier(&zip, &sha256, &signature, CLE_PUBLIQUE)?;
     #[cfg(windows)]
     return extraire_exe(&zip).map(|exe| Paquet { exe, icone: None });
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        use crate::application::{contient, EXE_LAUNCHER, LAUNCHER};
+        if contient(&zip, LAUNCHER, EXE_LAUNCHER) {
+            Ok(Paquet { archive: zip })
+        } else {
+            Err(Erreur::new("Setup_Err_Archive"))
+        }
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     return extraire_tar(&zip);
 }
 
@@ -193,7 +215,7 @@ pub fn verifier(octets: &[u8], sha256: &str, signature: &str, cle: &str) -> Resu
 
 /// Linux : `Misty-<version>/Misty` et `Misty-<version>/icone.png` dans le .tar.gz (voir
 /// Mistly-Launcher, scripts/build-linux.sh).
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn extraire_tar(archive: &[u8]) -> Result<Paquet, Erreur> {
     let illisible = |_| Erreur::new("Setup_Err_Archive");
     let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(archive));
@@ -290,6 +312,11 @@ mod tests {
         assert_eq!(r.unwrap().url, "https://x/Misty-0.5.1-linux-x86_64.tar.gz");
         assert!(b.is_none());
         assert!(lire_canaux_pour(linux, "windows").is_none());
+        // macOS : null tant qu'un canal n'a pas de version macOS
+        let mac = r#"{"release": {"version": "0.5.3", "macos": null}, "dev": {"version": "0.5.4-dev.81", "macos": {"url": "https://x/Misty-0.5.4-dev.81-macos-universal.tar.gz", "size": 9}}}"#;
+        let [r, _, d] = lire_canaux_pour(mac, "macos").unwrap();
+        assert!(r.is_none());
+        assert_eq!(d.unwrap().version, "0.5.4-dev.81");
         assert!(lire_canaux("pas du json").is_none());
     }
 
@@ -312,7 +339,7 @@ mod tests {
         assert!(extraire_exe(b"pas un zip").is_err());
     }
 
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     #[test]
     fn sort_le_launcher_du_tar_gz() {
         fn tar_gz(fichiers: &[(&str, &[u8])]) -> Vec<u8> {

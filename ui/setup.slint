@@ -429,6 +429,8 @@ export component FenetreSetup inherits Window {
     /// Linux : menu des applications au lieu du menu Démarrer (clés « …_Linux »)
     in property <bool> linux;
     property <string> sys: root.linux ? "_Linux" : "";
+    /// macOS : l'application va dans le dossier Applications, sans raccourci à choisir
+    in property <bool> mac;
 
     // ── canaux : 0 release · 1 bêta · 2 dev ──
     /// version de chaque canal ("" : pas disponible)
@@ -800,16 +802,16 @@ export component FenetreSetup inherits Window {
                     }
                 }
                 Rectangle { height: 2px; }
-                Case {
+                if !root.mac: Case {
                     texte: root.tr("Setup_Bureau");
                     coche <=> root.bureau;
                 }
-                Case {
+                if !root.mac: Case {
                     texte: root.tr("Setup_Menu" + root.sys);
                     coche <=> root.menu;
                 }
                 if !root.linux: Text {
-                    text: root.tr("Setup_Barre_Note");
+                    text: root.tr(root.mac ? "Setup_Dock_Note" : "Setup_Barre_Note");
                     font-size: 12px;
                     color: C.encre-3;
                     wrap: word-wrap;
@@ -849,11 +851,11 @@ export component FenetreSetup inherits Window {
                         overflow: elide;
                     }
                 }
-                if root.etape == 4: Case {
+                if root.etape == 4 && !root.mac: Case {
                     texte: root.tr("Setup_Bureau");
                     coche <=> root.bureau;
                 }
-                if root.etape == 4: Case {
+                if root.etape == 4 && !root.mac: Case {
                     texte: root.tr("Setup_Menu" + root.sys);
                     coche <=> root.menu;
                 }
@@ -1105,7 +1107,8 @@ export component FenetreSetup inherits Window {
                 spacing: 10px;
                 Text {
                     horizontal-stretch: 1;
-                    text: root.menu && root.bureau ? root.tr("Setup_Fin_Menu_Bureau" + root.sys)
+                    text: root.mac ? root.tr1("Setup_Fin_Mac", root.dossier)
+                        : root.menu && root.bureau ? root.tr("Setup_Fin_Menu_Bureau" + root.sys)
                         : root.menu ? root.tr("Setup_Fin_Menu" + root.sys)
                         : root.bureau ? root.tr("Setup_Fin_Bureau")
                         : root.tr("Setup_Fin_Aucun");

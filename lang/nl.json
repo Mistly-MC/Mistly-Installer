@@ -23,6 +23,8 @@
   "Setup_Bureau": "Snelkoppeling op het bureaublad maken",
   "Setup_Menu": "Toevoegen aan het Startmenu",
   "Setup_Barre_Note": "Om Mistly aan de taakbalk vast te maken, klik je na de installatie met rechts op Mistly in het Startmenu.",
+  "Setup_Dock_Note": "Wil je Mistly in het Dock houden, klik dan met rechts op het symbool terwijl het open is en kies Opties → Houd in Dock.",
+  "Setup_Fin_Mac": "Mistly staat in {0}. Open dit installatieprogramma opnieuw om het te verwijderen.",
   "Setup_Accepte": "Ik accepteer de gebruiksvoorwaarden, het privacybeleid en de Misty License.",
   "Setup_Lien_Conditions": "Voorwaarden",
   "Setup_Lien_Confidentialite": "Privacy",

@@ -11,8 +11,8 @@
 //  Contact : hi@mistly.cc
 //  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
 //
-//! Mistly-Setup.exe (Mistly-Setup sous Linux) : l'installateur universel de Mistly Launcher,
-//! écrit en Rust.
+//! Mistly-Setup.exe (Mistly-Setup sous Linux, Mistly Setup.app sous macOS) : l'installateur
+//! universel de Mistly Launcher, écrit en Rust.
 //!
 //! Il ne contient pas le launcher : il demande la langue, puis la version (Release, Bêta ou Dev
 //! build, dont il lit la dernière version sur le site, voir telechargement.rs), puis le dossier
@@ -26,6 +26,8 @@
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+#[cfg(any(target_os = "macos", all(test, unix)))]
+mod application;
 mod auto_maj;
 mod import;
 mod installation;
@@ -70,10 +72,21 @@ fn lire_textes() -> Textes {
             let utiles = tout
                 .into_iter()
                 .filter(|(cle, _)| cle.starts_with("Setup_") || cle == "_nom")
+                .map(|(cle, texte)| (cle, texte_du_systeme(texte)))
                 .collect();
             (*code, utiles)
         })
         .collect()
+}
+
+/// « ce PC » devient « ce Mac » sous macOS (le mot est le même dans toutes les langues, « ПК » en
+/// russe et en ukrainien).
+fn texte_du_systeme(texte: String) -> String {
+    if cfg!(target_os = "macos") {
+        texte.replace("PC", "Mac").replace("ПК", "Mac")
+    } else {
+        texte
+    }
 }
 
 /// Texte traduit (l'anglais si la clé manque), avec `{0}` remplacé par `arg`.
@@ -87,14 +100,21 @@ fn traduire(textes: &Textes, langue: &str, cle: &str, arg: &str) -> String {
     texte.replace("{0}", arg)
 }
 
-/// La langue de Windows (« fr-FR » → « fr »), si le launcher la connaît.
+/// La langue du système (« fr-FR » → « fr »), si le launcher la connaît.
 fn langue_du_systeme() -> Option<String> {
     #[cfg(windows)]
     let locale: Option<String> = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
         .open_subkey(r"Control Panel\International")
         .and_then(|c| c.get_value("LocaleName"))
         .ok();
-    #[cfg(not(windows))]
+    // une application ouverte depuis le Finder n'a pas LANG
+    #[cfg(target_os = "macos")]
+    let locale = std::process::Command::new("/usr/bin/defaults")
+        .args(["read", "-g", "AppleLocale"])
+        .output()
+        .ok()
+        .map(|s| String::from_utf8_lossy(&s.stdout).trim().to_string());
+    #[cfg(not(any(windows, target_os = "macos")))]
     let locale = std::env::var("LANG").ok();
     let code = locale?.get(..2)?.to_ascii_lowercase();
     LANGUES.iter().any(|(c, _)| *c == code).then_some(code)
@@ -153,7 +173,8 @@ fn main() -> Result<(), slint::PlatformError> {
     let textes = Arc::new(lire_textes());
     let (langue_enregistree, canal_enregistre) = installation::lire_reglages();
     let fenetre = FenetreSetup::new()?;
-    fenetre.set_linux(cfg!(not(windows)));
+    fenetre.set_linux(cfg!(not(any(windows, target_os = "macos"))));
+    fenetre.set_mac(cfg!(target_os = "macos"));
 
     // ── langue ──
     let mut langues: Vec<Langue> = LANGUES
@@ -272,7 +293,13 @@ fn main() -> Result<(), slint::PlatformError> {
             .set_directory(f.get_dossier().as_str())
             .pick_folder()
         {
-            f.set_dossier(d.join("Misty").to_string_lossy().to_string().into());
+            // macOS : l'application est posée directement dans le dossier choisi
+            let d = if cfg!(target_os = "macos") {
+                d
+            } else {
+                d.join("Misty")
+            };
+            f.set_dossier(d.to_string_lossy().to_string().into());
         }
     });
 
@@ -500,15 +527,30 @@ mod tests {
         assert_eq!(traduire(&textes, "xx", "Setup_Suivant", ""), "Next");
     }
 
+    #[test]
+    fn ce_pc_ou_ce_mac() {
+        let textes = lire_textes();
+        for (code, _) in LANGUES {
+            for (cle, texte) in &textes[code] {
+                let pc = texte.contains("PC") || texte.contains("ПК");
+                assert!(!(cfg!(target_os = "macos") && pc), "{code} : {cle}");
+            }
+        }
+    }
+
     /// Tout le parcours, avec Internet : versions du site, téléchargement vérifié, installation
     /// dans le dossier par défaut. À lancer avec un HOME temporaire :
     /// `HOME=$(mktemp -d) cargo test -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn installe_la_derniere_version() {
-        let cible = telechargement::chercher_canaux().expect("site")[0]
-            .clone()
-            .expect("release");
+        // le premier canal qui a une version pour ce système
+        let cible = telechargement::chercher_canaux()
+            .expect("site")
+            .into_iter()
+            .flatten()
+            .next()
+            .expect("version");
         let paquet = telechargement::telecharger(&cible, |_| {}).expect("téléchargement");
         let dossier = installation::dossier_par_defaut();
         let tous = installation::Raccourcis {
@@ -517,7 +559,16 @@ mod tests {
         };
         installation::installer(&dossier, &cible.version, &paquet, tous).expect("installation");
         let trouvee = installation::trouver().expect("installation trouvée");
-        assert_eq!(trouvee.version, cible.version);
+        // macOS : les launchers d'avant la 0.5.4 finale ne disent que leurs numéros (« 0.5.4 »),
+        // sans « -dev.81 » (voir application::version)
+        let numeros = cible.version.split('-').next();
+        assert!(
+            trouvee.version == cible.version
+                || (cfg!(target_os = "macos") && Some(trouvee.version.as_str()) == numeros),
+            "{} au lieu de {}",
+            trouvee.version,
+            cible.version
+        );
         println!("{} installée dans {}", cible.version, dossier.display());
     }
 
