@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Mengimpor pengaturanmu…",
   "Setup_Maj_Bouton": "Perbarui ({0})",
   "Setup_Maj_EnCours": "Memperbarui penginstal…",
-  "Setup_Maj_Reessayer": "Gagal, coba lagi"
+  "Setup_Maj_Reessayer": "Gagal, coba lagi",
+  "Setup_Canal_Recommandee": "Disarankan",
+  "Setup_Quitter_Titre": "Batalkan pemasangan?",
+  "Setup_Quitter_Sous": "Mistly Launcher belum terpasang.",
+  "Setup_Quitter_Existante": "Tidak ada yang berubah: versi yang sudah terpasang tetap ada.",
+  "Setup_Quitter_EnCours": "Pemasangan masih berjalan. Jika ditutup sekarang, pemasangan berhenti.",
+  "Setup_Quitter_Oui": "Ya, batalkan",
+  "Setup_Quitter_Non": "Lanjutkan"
 }

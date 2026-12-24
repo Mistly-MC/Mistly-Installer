@@ -412,6 +412,17 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    // Alt+F4, ou « Fermer » depuis la barre des tâches : la même question que le bouton ×
+    let faible = fenetre.as_weak();
+    fenetre
+        .window()
+        .on_close_requested(move || match faible.upgrade() {
+            Some(f) if !f.invoke_demander_fermeture() => {
+                slint::CloseRequestResponse::KeepWindowShown
+            }
+            _ => slint::CloseRequestResponse::HideWindow,
+        });
+
     // ── mise à jour de l'installateur lui-même (pas pendant une désinstallation directe ; en
     // développement, seulement avec MISTLY_SETUP_FAUSSE_VERSION, la version à faire croire) ──
     let actuelle = std::env::var("MISTLY_SETUP_FAUSSE_VERSION")

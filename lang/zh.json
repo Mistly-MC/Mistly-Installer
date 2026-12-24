@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "正在导入你的设置…",
   "Setup_Maj_Bouton": "更新（{0}）",
   "Setup_Maj_EnCours": "正在更新安装程序…",
-  "Setup_Maj_Reessayer": "失败，重试"
+  "Setup_Maj_Reessayer": "失败，重试",
+  "Setup_Canal_Recommandee": "推荐",
+  "Setup_Quitter_Titre": "要取消安装吗？",
+  "Setup_Quitter_Sous": "Mistly Launcher 尚未安装。",
+  "Setup_Quitter_Existante": "不会有任何更改：已安装的版本会保留。",
+  "Setup_Quitter_EnCours": "安装仍在进行。现在关闭会使其停止。",
+  "Setup_Quitter_Oui": "是，取消",
+  "Setup_Quitter_Non": "继续"
 }

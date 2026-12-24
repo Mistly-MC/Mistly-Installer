@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Przenoszenie ustawień…",
   "Setup_Maj_Bouton": "Aktualizuj ({0})",
   "Setup_Maj_EnCours": "Aktualizowanie instalatora…",
-  "Setup_Maj_Reessayer": "Błąd, spróbuj ponownie"
+  "Setup_Maj_Reessayer": "Błąd, spróbuj ponownie",
+  "Setup_Canal_Recommandee": "Zalecana",
+  "Setup_Quitter_Titre": "Anulować instalację?",
+  "Setup_Quitter_Sous": "Mistly Launcher nie jest jeszcze zainstalowany.",
+  "Setup_Quitter_Existante": "Nic się nie zmieni: zainstalowana wersja zostanie.",
+  "Setup_Quitter_EnCours": "Instalacja nadal trwa. Jeśli teraz zamkniesz, zostanie przerwana.",
+  "Setup_Quitter_Oui": "Tak, anuluj",
+  "Setup_Quitter_Non": "Kontynuuj"
 }

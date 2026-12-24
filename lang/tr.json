@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Ayarların aktarılıyor…",
   "Setup_Maj_Bouton": "Güncelle ({0})",
   "Setup_Maj_EnCours": "Yükleyici güncelleniyor…",
-  "Setup_Maj_Reessayer": "Başarısız, tekrar dene"
+  "Setup_Maj_Reessayer": "Başarısız, tekrar dene",
+  "Setup_Canal_Recommandee": "Önerilen",
+  "Setup_Quitter_Titre": "Kurulum iptal edilsin mi?",
+  "Setup_Quitter_Sous": "Mistly Launcher henüz kurulmadı.",
+  "Setup_Quitter_Existante": "Hiçbir şey değişmez: kurulu sürüm kalır.",
+  "Setup_Quitter_EnCours": "Kurulum hâlâ sürüyor. Şimdi kapatırsan durur.",
+  "Setup_Quitter_Oui": "Evet, iptal et",
+  "Setup_Quitter_Non": "Devam et"
 }
