@@ -23,6 +23,8 @@
   "Setup_Bureau": "Utwórz skrót na pulpicie",
   "Setup_Menu": "Dodaj do menu Start",
   "Setup_Barre_Note": "Aby przypiąć Mistly do paska zadań, kliknij go prawym przyciskiem w menu Start po instalacji.",
+  "Setup_Dock_Note": "Aby zatrzymać Mistly w Docku, kliknij prawym przyciskiem jego ikonę, gdy jest otwarty, a potem Opcje → Zatrzymaj w Docku.",
+  "Setup_Fin_Mac": "Mistly jest w {0}. Aby go usunąć, otwórz ponownie ten instalator.",
   "Setup_Accepte": "Akceptuję warunki korzystania, politykę prywatności i Misty License.",
   "Setup_Lien_Conditions": "Warunki",
   "Setup_Lien_Confidentialite": "Prywatność",

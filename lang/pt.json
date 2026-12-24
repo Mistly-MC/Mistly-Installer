@@ -23,6 +23,8 @@
   "Setup_Bureau": "Criar um atalho no ambiente de trabalho",
   "Setup_Menu": "Adicionar ao menu Iniciar",
   "Setup_Barre_Note": "Para afixar o Mistly na barra de tarefas, clica com o botão direito nele no menu Iniciar após a instalação.",
+  "Setup_Dock_Note": "Para manter o Mistly no Dock, clique com o botão direito no ícone enquanto ele estiver aberto e escolha Opções → Manter no Dock.",
+  "Setup_Fin_Mac": "O Mistly está em {0}. Para removê-lo, abra este instalador de novo.",
   "Setup_Accepte": "Aceito os termos de utilização, a política de privacidade e a Misty License.",
   "Setup_Lien_Conditions": "Termos",
   "Setup_Lien_Confidentialite": "Privacidade",

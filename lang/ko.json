@@ -23,6 +23,8 @@
   "Setup_Bureau": "바탕 화면에 바로 가기 만들기",
   "Setup_Menu": "시작 메뉴에 추가",
   "Setup_Barre_Note": "작업 표시줄에 고정하려면 설치 후 시작 메뉴에서 Mistly를 마우스 오른쪽 버튼으로 클릭하세요.",
+  "Setup_Dock_Note": "Mistly를 Dock에 두려면 열려 있을 때 아이콘을 오른쪽 클릭한 뒤 옵션 → Dock에 유지를 선택하세요.",
+  "Setup_Fin_Mac": "Mistly는 {0}에 있어요. 제거하려면 이 설치 프로그램을 다시 여세요.",
   "Setup_Accepte": "이용 약관, 개인정보 처리방침 및 Misty License에 동의합니다.",
   "Setup_Lien_Conditions": "약관",
   "Setup_Lien_Confidentialite": "개인정보",

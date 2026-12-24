@@ -26,6 +26,10 @@
 //! Linux : la même structure dans ~/.local/share/Mistly-Launcher (`Misty-<version>/Misty`, le lanceur fixe
 //! `Misty`, `uninstall/Mistly-Setup`), les données dans ~/.local/share/Misty, et des fichiers
 //! .desktop (menu des applications, bureau) à la place des raccourcis et de l'entrée Windows.
+//!
+//! macOS : une seule application, `Mistly Launcher.app` dans /Applications (application.rs), que la
+//! mise à jour automatique remplace ; les données dans ~/Library/Application Support/Mistly. Pas de
+//! raccourcis ni de copie de cet installateur : l'ouvrir à nouveau propose de désinstaller.
 
 use std::path::{Path, PathBuf};
 
@@ -34,9 +38,14 @@ use crate::telechargement::{Erreur, Paquet};
 /// Version de cet installateur (elle choisit le canal proposé par défaut).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+#[cfg(target_os = "macos")]
+use crate::application;
+
 /// Le launcher (le même nom que `paths::NOM_EXE` du launcher).
+#[cfg(not(target_os = "macos"))]
 const NOM_EXE: &str = if cfg!(windows) { "Misty.exe" } else { "Misty" };
 /// Cet installateur, gardé pour la désinstallation.
+#[cfg(not(target_os = "macos"))]
 const NOM_SETUP: &str = if cfg!(windows) {
     "Mistly-Setup.exe"
 } else {
@@ -56,8 +65,25 @@ pub struct Existante {
 
 /// Dossier par défaut : %LOCALAPPDATA%\Programs\Misty (le même qu'avant, à ne pas renommer) ;
 /// Linux : ~/.local/share/Mistly-Launcher, le même dossier que `curl -fsSL mistly.cc/install.sh | sh`
-/// (Mistly-Web, content/install/install.sh).
+/// (Mistly-Web, content/install/install.sh) ; macOS : /Applications, ou ~/Applications pour un
+/// compte qui n'a pas le droit d'y écrire.
 pub fn dossier_par_defaut() -> PathBuf {
+    #[cfg(target_os = "macos")]
+    {
+        let commun = PathBuf::from("/Applications");
+        let essai = commun.join(format!(".mistly-setup-{}", std::process::id()));
+        if std::fs::create_dir(&essai).is_ok() {
+            let _ = std::fs::remove_dir(&essai);
+            return commun;
+        }
+        dirs::home_dir().unwrap_or(commun).join("Applications")
+    }
+    #[cfg(not(target_os = "macos"))]
+    dossier_par_defaut_du_systeme()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn dossier_par_defaut_du_systeme() -> PathBuf {
     #[cfg(not(windows))]
     if let Some(d) = dirs::data_local_dir() {
         return d.join("Mistly-Launcher");
@@ -69,7 +95,7 @@ pub fn dossier_par_defaut() -> PathBuf {
 }
 
 /// Données du launcher (versions de Minecraft, profils, mondes) : %LOCALAPPDATA%\Mistly (Linux :
-/// ~/.local/share/Mistly), ou %LOCALAPPDATA%\Misty tant que le launcher ne l'a pas migré : le même
+/// ~/.local/share/Mistly ; macOS : ~/Library/Application Support/Mistly), ou %LOCALAPPDATA%\Misty tant que le launcher ne l'a pas migré : le même
 /// choix que `contexte::dossier_par_defaut` du launcher. Une fois migré, `Misty` n'est plus
 /// qu'un lien (jonction sous Windows) vers `Mistly`.
 pub fn dossier_donnees() -> PathBuf {
@@ -95,8 +121,43 @@ fn lien_ancien_dossier() -> Option<PathBuf> {
         .then_some(ancien)
 }
 
+/// macOS : l'application, dans les deux dossiers Applications, sinon où Spotlight la connaît (elle a
+/// pu être rangée ailleurs).
+#[cfg(target_os = "macos")]
+pub fn trouver() -> Option<Existante> {
+    let mut dossiers = vec![PathBuf::from("/Applications")];
+    dossiers.extend(dirs::home_dir().map(|d| d.join("Applications")));
+    let connue = |d: &PathBuf| {
+        d.join(application::LAUNCHER)
+            .join(application::EXE_LAUNCHER)
+            .is_file()
+    };
+    let dossier = dossiers.into_iter().find(connue).or_else(|| {
+        let sortie = std::process::Command::new("/usr/bin/mdfind")
+            .arg(format!(
+                "kMDItemCFBundleIdentifier == '{}'",
+                application::IDENTIFIANT
+            ))
+            .output()
+            .ok()?;
+        String::from_utf8_lossy(&sortie.stdout)
+            .lines()
+            .map(Path::new)
+            // ni une image disque, ni la corbeille
+            .filter(|p| !p.starts_with("/Volumes") && !p.iter().any(|x| x == ".Trash"))
+            .filter(|p| p.ends_with(application::LAUNCHER))
+            .filter_map(|p| p.parent().map(Path::to_path_buf))
+            .find(connue)
+    })?;
+    Some(Existante {
+        version: application::version(&dossier.join(application::LAUNCHER)).unwrap_or_default(),
+        dossier,
+    })
+}
+
 /// L'installation de ce PC, si elle existe (entrée d'« Applications installées », sinon le dossier
 /// par défaut).
+#[cfg(not(target_os = "macos"))]
 pub fn trouver() -> Option<Existante> {
     #[cfg(windows)]
     {
@@ -123,6 +184,7 @@ pub fn trouver() -> Option<Existante> {
 }
 
 /// La version la plus récente d'un dossier d'installation (« Misty-<version> »).
+#[cfg(not(target_os = "macos"))]
 fn version_dans(dossier: &Path) -> Option<String> {
     std::fs::read_dir(dossier)
         .ok()?
@@ -136,14 +198,47 @@ fn version_dans(dossier: &Path) -> Option<String> {
         .max()
 }
 
-/// Où mettre les raccourcis (Linux : `menu`, le menu des applications).
+/// Où mettre les raccourcis (Linux : `menu`, le menu des applications ; macOS : aucun).
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 #[derive(Clone, Copy, Debug)]
 pub struct Raccourcis {
     pub bureau: bool,
     pub menu: bool,
 }
 
+/// macOS : Mistly tourne-t-il depuis `application` ?
+#[cfg(target_os = "macos")]
+fn ouverte(application: &Path) -> bool {
+    std::process::Command::new("/bin/ps")
+        .args(["-axo", "command="])
+        .output()
+        .is_ok_and(|s| {
+            let exe = application.join(application::EXE_LAUNCHER);
+            let exe = exe.to_string_lossy();
+            String::from_utf8_lossy(&s.stdout)
+                .lines()
+                .any(|l| l.starts_with(exe.as_ref()))
+        })
+}
+
+/// macOS : met l'application dans `dossier` (ou la remplace).
+#[cfg(target_os = "macos")]
+pub fn installer(
+    dossier: &Path,
+    _version: &str,
+    paquet: &Paquet,
+    _raccourcis: Raccourcis,
+) -> Result<(), Erreur> {
+    if ouverte(&dossier.join(application::LAUNCHER)) {
+        return Err(Erreur::new("Setup_Err_Ouvert"));
+    }
+    application::installer(&paquet.archive, application::LAUNCHER, dossier)
+        .map(|_| ())
+        .map_err(|e| Erreur::avec("Setup_Err_Ecriture", e))
+}
+
 /// Écrit un exécutable (Linux : avec le droit d'exécution).
+#[cfg(not(target_os = "macos"))]
 fn ecrire_exe(chemin: &Path, octets: &[u8]) -> std::io::Result<()> {
     std::fs::write(chemin, octets)?;
     #[cfg(unix)]
@@ -155,6 +250,7 @@ fn ecrire_exe(chemin: &Path, octets: &[u8]) -> std::io::Result<()> {
 }
 
 /// Installe (ou met à jour, ou répare) le launcher `version` de `paquet` dans `dossier`.
+#[cfg(not(target_os = "macos"))]
 pub fn installer(
     dossier: &Path,
     version: &str,
@@ -258,8 +354,33 @@ pub fn lire_reglages() -> (Option<String>, Option<usize>) {
     (langue, canal)
 }
 
+/// Supprime les données du launcher (versions, profils, mondes).
+fn supprimer_donnees() {
+    let _ = std::fs::remove_dir_all(dossier_donnees());
+    // le lien lui-même, pas ce vers quoi il pointe (déjà supprimé juste avant)
+    if let Some(lien) = lien_ancien_dossier() {
+        let _ = std::fs::remove_dir(&lien).or_else(|_| std::fs::remove_file(&lien));
+    }
+}
+
+/// macOS : supprime l'application de `dossier` (jamais le dossier : c'est /Applications). `garder` :
+/// garde les données (versions, profils, mondes) pour une réinstallation.
+#[cfg(target_os = "macos")]
+pub fn desinstaller(dossier: &Path, garder: bool) -> Result<(), Erreur> {
+    let application = dossier.join(application::LAUNCHER);
+    if ouverte(&application) {
+        return Err(Erreur::new("Setup_Err_Ouvert"));
+    }
+    std::fs::remove_dir_all(&application).map_err(|e| Erreur::avec("Setup_Err_Ecriture", e))?;
+    if !garder {
+        supprimer_donnees();
+    }
+    Ok(())
+}
+
 /// Désinstalle le launcher de `dossier`. `garder` : garde les données (versions, profils,
 /// mondes) pour une réinstallation.
+#[cfg(not(target_os = "macos"))]
 pub fn desinstaller(dossier: &Path, garder: bool) -> Result<(), Erreur> {
     let lanceur = dossier.join(NOM_EXE);
     // Mistly ouvert : son exe ne peut pas être renommé (Windows seulement : Linux le permet)
@@ -273,11 +394,7 @@ pub fn desinstaller(dossier: &Path, garder: bool) -> Result<(), Erreur> {
     systeme::retirer_raccourcis();
     systeme::desinscrire();
     if !garder {
-        let _ = std::fs::remove_dir_all(dossier_donnees());
-        // le lien lui-même, pas ce vers quoi il pointe (déjà supprimé juste avant)
-        if let Some(lien) = lien_ancien_dossier() {
-            let _ = std::fs::remove_dir(&lien).or_else(|_| std::fs::remove_file(&lien));
-        }
+        supprimer_donnees();
     }
     // tout le dossier, sauf cet exe s'il tourne depuis lui : supprimé juste après la fermeture
     if let Ok(lecture) = std::fs::read_dir(dossier) {
@@ -296,6 +413,11 @@ pub fn desinstaller(dossier: &Path, garder: bool) -> Result<(), Erreur> {
 
 /// Démarre le launcher installé.
 pub fn lancer(dossier: &Path) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("/usr/bin/open")
+        .arg(dossier.join(application::LAUNCHER))
+        .status();
+    #[cfg(not(target_os = "macos"))]
     let _ = std::process::Command::new(dossier.join(NOM_EXE))
         .current_dir(dossier)
         .spawn();
@@ -399,7 +521,7 @@ mod systeme {
 /// Linux : fichiers .desktop (freedesktop.org) dans le menu des applications et sur le bureau. Le
 /// launcher réécrit celui du menu à chaque démarrage (Mistly-Launcher, systeme/shortcut.rs) : même
 /// nom, « mistly.desktop ».
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 mod systeme {
     use std::path::{Path, PathBuf};
 
@@ -485,7 +607,30 @@ mod systeme {
 mod tests {
     use super::*;
 
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn installe_et_desinstalle_l_application() {
+        let d = std::env::temp_dir().join(format!("mistly-setup-mac-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let paquet = Paquet {
+            archive: application::tests::launcher("0.5.4"),
+        };
+        let aucun = Raccourcis {
+            bureau: false,
+            menu: false,
+        };
+        installer(&d, "0.5.4", &paquet, aucun).unwrap();
+        // une autre application du même dossier reste
+        std::fs::create_dir_all(d.join("Autre.app")).unwrap();
+        let app = d.join(application::LAUNCHER);
+        assert_eq!(application::version(&app).as_deref(), Some("0.5.4"));
+        assert!(!ouverte(&app));
+        desinstaller(&d, true).unwrap();
+        assert!(!app.exists() && d.join("Autre.app").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(not(any(windows, target_os = "macos")))]
     #[test]
     fn entree_desktop_valide() {
         let e = systeme::entree(Path::new("/home/x/.local/share/Mistly-Launcher/Misty"));
@@ -494,6 +639,7 @@ mod tests {
         assert!(e.contains("\nIcon=/home/x/.local/share/Mistly-Launcher/icone.png\n"));
     }
 
+    #[cfg(not(target_os = "macos"))]
     #[test]
     fn installe_la_structure_attendue() {
         let d = std::env::temp_dir().join(format!("mistly-setup-inst-{}", std::process::id()));

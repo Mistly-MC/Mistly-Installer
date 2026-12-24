@@ -3,7 +3,9 @@
 # Windows Installer (Mistly-Setup-<version>.msi et Mistly-Setup.msi, compilés par WiX depuis
 # msi/Mistly-Setup.wxs) ; pour Linux,
 # Mistly-Setup-<version>-linux-x86_64.tar.gz et Mistly-Setup-linux-x86_64.tar.gz (l'exe
-# Mistly-Setup dedans, déjà exécutable).
+# Mistly-Setup dedans, déjà exécutable) ; pour macOS, Mistly-Setup-<version>-macos-universal.dmg et
+# Mistly-Setup-macos-universal.dmg (scripts/build-macos.sh), plus les mêmes en .tar.gz pour la mise à
+# jour de l'installateur.
 #
 # Deux façons de la lancer :
 #   - pousser un tag x.y.z (sans « v »), égal à `version` dans Cargo.toml ;
@@ -77,7 +79,7 @@ jobs:
         run: |
           v="${{ steps.version.outputs.version }}"
           gh release create "$v" publish/* --target "${{ github.sha }}" --title "Mistly Installer $v" \
-            --notes "Mistly Launcher installer for Windows (Mistly-Setup.exe, or Mistly-Setup.msi for deployment tools) and Linux (Mistly-Setup-linux-x86_64.tar.gz: extract it, then run Mistly-Setup). It always installs the latest version of the channel you choose (Release, Beta or Dev build)."
+            --notes "Mistly Launcher installer for Windows (Mistly-Setup.exe, or Mistly-Setup.msi for deployment tools) and Linux (Mistly-Setup-linux-x86_64.tar.gz: extract it, then run Mistly-Setup) and macOS 11 or later (Mistly-Setup-macos-universal.dmg: open it, then open Mistly Setup; the first time, macOS asks to allow it in System Settings, Privacy & Security, Open Anyway). It always installs the latest version of the channel you choose (Release, Beta or Dev build)."
 
   # Linux : compilé sur Ubuntu 22.04 (glibc 2.35) pour marcher sur les distributions plus anciennes
   linux:
@@ -113,3 +115,25 @@ jobs:
         run: |
           v="${{ needs.publier.outputs.version }}"
           gh release upload "$v" publish/*.tar.gz publish/*.sha256 --repo "${{ github.repository }}"
+
+  # macOS : un seul exe pour les puces Apple et Intel, signé « ad hoc » (pas de certificat Apple)
+  macos:
+    needs: publier
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Application et image disque
+        run: bash scripts/build-macos.sh
+
+      - name: Ajout à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ needs.publier.outputs.version }}"
+          gh release upload "$v" publish/* --repo "${{ github.repository }}"

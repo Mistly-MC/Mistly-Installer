@@ -23,6 +23,8 @@
   "Setup_Bureau": "创建桌面快捷方式",
   "Setup_Menu": "添加到开始菜单",
   "Setup_Barre_Note": "要将 Mistly 固定到任务栏，请在安装后于开始菜单中右键点击它。",
+  "Setup_Dock_Note": "要将 Mistly 保留在程序坞中，请在它打开时右键点按图标，然后选择“选项”→“在程序坞中保留”。",
+  "Setup_Fin_Mac": "Mistly 位于 {0}。如需移除，请再次打开此安装程序。",
   "Setup_Accepte": "我接受使用条款、隐私政策和 Misty License。",
   "Setup_Lien_Conditions": "条款",
   "Setup_Lien_Confidentialite": "隐私",

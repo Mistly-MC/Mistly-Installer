@@ -23,6 +23,8 @@
   "Setup_Bureau": "Masaüstü kısayolu oluştur",
   "Setup_Menu": "Başlat menüsüne ekle",
   "Setup_Barre_Note": "Mistly'yi görev çubuğuna sabitlemek için kurulumdan sonra Başlat menüsünde ona sağ tıkla.",
+  "Setup_Dock_Note": "Mistly'yi Dock'ta tutmak için açıkken simgesine sağ tıkla, sonra Seçenekler → Dock'ta Tut.",
+  "Setup_Fin_Mac": "Mistly {0} klasöründe. Kaldırmak için bu yükleyiciyi yeniden aç.",
   "Setup_Accepte": "Kullanım koşullarını, gizlilik politikasını ve Misty License'ı kabul ediyorum.",
   "Setup_Lien_Conditions": "Koşullar",
   "Setup_Lien_Confidentialite": "Gizlilik",

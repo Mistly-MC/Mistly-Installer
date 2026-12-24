@@ -23,6 +23,8 @@
   "Setup_Bureau": "Create a desktop shortcut",
   "Setup_Menu": "Add to the Start menu",
   "Setup_Barre_Note": "To pin Mistly to the taskbar, right-click it in the Start menu after installing.",
+  "Setup_Dock_Note": "To keep Mistly in the Dock, right-click its icon while it is open, then Options → Keep in Dock.",
+  "Setup_Fin_Mac": "Mistly is in {0}. To remove it, open this installer again.",
   "Setup_Accepte": "I accept the terms of use, the privacy policy and the Misty License.",
   "Setup_Lien_Conditions": "Terms",
   "Setup_Lien_Confidentialite": "Privacy",

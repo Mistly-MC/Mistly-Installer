@@ -23,6 +23,8 @@
   "Setup_Bureau": "Verknüpfung auf dem Desktop erstellen",
   "Setup_Menu": "Zum Startmenü hinzufügen",
   "Setup_Barre_Note": "Um Mistly an die Taskleiste anzuheften, klicke nach der Installation im Startmenü mit der rechten Maustaste darauf.",
+  "Setup_Dock_Note": "Um Mistly im Dock zu behalten, klicke mit der rechten Maustaste auf sein Symbol, während es geöffnet ist, dann Optionen → Im Dock behalten.",
+  "Setup_Fin_Mac": "Mistly ist in {0}. Um es zu entfernen, öffne diesen Installer erneut.",
   "Setup_Accepte": "Ich akzeptiere die Nutzungsbedingungen, die Datenschutzerklärung und die Misty License.",
   "Setup_Lien_Conditions": "Bedingungen",
   "Setup_Lien_Confidentialite": "Datenschutz",

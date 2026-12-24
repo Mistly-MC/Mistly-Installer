@@ -82,12 +82,16 @@ struct Lanceur {
     racines: Vec<PathBuf>,
 }
 
-/// Le .minecraft du launcher officiel (%APPDATA%\.minecraft, ~/.minecraft sous Linux).
+/// Le .minecraft du launcher officiel (%APPDATA%\.minecraft, ~/.minecraft sous Linux,
+/// ~/Library/Application Support/minecraft sous macOS).
 fn minecraft_officiel() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    return dirs::data_dir().map(|d| d.join("minecraft"));
     #[cfg(windows)]
     let base = dirs::data_dir();
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     let base = dirs::home_dir();
+    #[cfg(not(target_os = "macos"))]
     base.map(|d| d.join(".minecraft"))
 }
 
@@ -111,18 +115,27 @@ fn instances_prism(dossier: &Path) -> PathBuf {
 
 fn lanceurs() -> Vec<Lanceur> {
     let maison = dirs::home_dir().unwrap_or_default();
-    // %APPDATA% (Roaming) sous Windows, ~/.local/share sous Linux
+    // %APPDATA% (Roaming) sous Windows, ~/.local/share sous Linux, ~/Library/Application Support
+    // sous macOS
     let donnees = dirs::data_dir().unwrap_or_default();
     let officiel = minecraft_officiel();
     let avec_officiel = |mut racines: Vec<PathBuf>| {
         racines.extend(officiel.clone());
         racines
     };
-    let feather = if cfg!(windows) {
+    let feather = if cfg!(any(windows, target_os = "macos")) {
         donnees.join(".feather")
     } else {
         maison.join(".feather")
     };
+    // macOS : l'application CurseForge met ses instances dans Documents
+    let curseforge = if cfg!(target_os = "macos") {
+        maison.join("Documents")
+    } else {
+        maison.clone()
+    }
+    .join("curseforge")
+    .join("minecraft");
     let prism = [
         donnees.join("PrismLauncher"),
         maison.join(".var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher"),
@@ -163,11 +176,8 @@ fn lanceurs() -> Vec<Lanceur> {
         },
         Lanceur {
             nom: "CurseForge",
-            reperes: vec![maison.join("curseforge").join("minecraft")],
-            racines: vec![maison
-                .join("curseforge")
-                .join("minecraft")
-                .join("Instances")],
+            reperes: vec![curseforge.clone()],
+            racines: vec![curseforge.join("Instances")],
         },
         Lanceur {
             nom: "Prism Launcher",

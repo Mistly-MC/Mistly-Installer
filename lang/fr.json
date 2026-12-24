@@ -23,6 +23,8 @@
   "Setup_Bureau": "Créer un raccourci sur le bureau",
   "Setup_Menu": "Ajouter au menu Démarrer",
   "Setup_Barre_Note": "Pour épingler Mistly à la barre des tâches, fais un clic droit dessus dans le menu Démarrer après l'installation.",
+  "Setup_Dock_Note": "Pour garder Mistly dans le Dock, clic droit sur son icône quand il est ouvert, puis Options → Garder dans le Dock.",
+  "Setup_Fin_Mac": "Mistly est dans {0}. Pour le retirer, rouvre cet installateur.",
   "Setup_Accepte": "J'accepte les conditions d'utilisation, la politique de confidentialité et la Misty License.",
   "Setup_Lien_Conditions": "Conditions",
   "Setup_Lien_Confidentialite": "Confidentialité",
