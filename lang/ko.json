@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "설정을 가져오는 중…",
   "Setup_Maj_Bouton": "업데이트 ({0})",
   "Setup_Maj_EnCours": "설치 프로그램 업데이트 중…",
-  "Setup_Maj_Reessayer": "실패, 다시 시도"
+  "Setup_Maj_Reessayer": "실패, 다시 시도",
+  "Setup_Canal_Recommandee": "권장",
+  "Setup_Quitter_Titre": "설치를 취소할까요?",
+  "Setup_Quitter_Sous": "Mistly Launcher가 아직 설치되지 않았습니다.",
+  "Setup_Quitter_Existante": "바뀌는 것은 없습니다. 이미 설치된 버전은 그대로 유지됩니다.",
+  "Setup_Quitter_EnCours": "설치가 아직 진행 중입니다. 지금 닫으면 중단됩니다.",
+  "Setup_Quitter_Oui": "예, 취소",
+  "Setup_Quitter_Non": "계속하기"
 }

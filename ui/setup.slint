@@ -35,6 +35,9 @@ global C {
     out property <color> actif: #F1F2F4;
     out property <color> sur-actif: #0A0B0E;
     out property <color> danger: #FF7A8A;
+    /// la version recommandée
+    out property <color> vert: #4ADE80;
+    out property <color> sur-vert: #06210F;
 }
 
 /// Nuage de Mistly (tracé, comme dans le launcher).
@@ -224,7 +227,10 @@ component CarteCanal inherits Rectangle {
     in property <string> version;
     in property <string> description;
     in property <string> indisponible;
+    /// texte du badge vert ("" : pas de badge) ; la carte a alors un contour vert
+    in property <string> recommandee;
     in property <bool> choisie;
+    property <color> accent: root.recommandee != "" ? C.vert : C.actif;
     callback clicked;
     min-width: 0px;
     preferred-width: 1px;
@@ -232,7 +238,7 @@ component CarteCanal inherits Rectangle {
     border-radius: 16px;
     background: root.choisie ? C.controle : zone.has-hover && root.version != "" ? C.controle : C.surface;
     border-width: root.choisie ? 2px : 1.5px;
-    border-color: root.choisie ? C.actif : C.bord;
+    border-color: root.choisie ? root.accent : root.recommandee != "" ? C.vert.with-alpha(0.45) : C.bord;
     opacity: root.version != "" ? 1 : 0.5;
     animate background, border-color { duration: 150ms; }
     VerticalLayout {
@@ -252,12 +258,12 @@ component CarteCanal inherits Rectangle {
                 height: 18px;
                 border-radius: 9px;
                 border-width: 1.5px;
-                border-color: root.choisie ? C.actif : C.bord-fort;
+                border-color: root.choisie ? root.accent : C.bord-fort;
                 Rectangle {
                     width: 8px;
                     height: 8px;
                     border-radius: 4px;
-                    background: root.choisie ? C.actif : transparent;
+                    background: root.choisie ? root.accent : transparent;
                 }
             }
         }
@@ -274,6 +280,23 @@ component CarteCanal inherits Rectangle {
             color: C.encre-3;
             wrap: word-wrap;
             vertical-stretch: 1;
+        }
+    }
+    // posé sur le bord du haut
+    if root.recommandee != "": Rectangle {
+        x: 14px;
+        y: -10px;
+        width: badge.preferred-width + 18px;
+        height: 20px;
+        border-radius: 10px;
+        background: C.vert;
+        badge := Text {
+            text: root.recommandee;
+            font-size: 11px;
+            font-weight: 600;
+            color: C.sur-vert;
+            horizontal-alignment: center;
+            vertical-alignment: center;
         }
     }
     zone := TouchArea {
@@ -455,6 +478,23 @@ export component FenetreSetup inherits Window {
     callback deplacer();
     callback reduire();
     callback fermer();
+    /// la question « Annuler l'installation ? » est ouverte
+    in-out property <bool> confirmer-fermeture;
+    /// fermer maintenant arrêterait une installation : pas une fois qu'elle est finie (ou a
+    /// échoué), ni pour une désinstallation
+    out property <bool> installation-ouverte: !root.desinstallation-directe
+        && (root.etape == 7 || root.etape == 8 || root.etape == 9 || root.etape == 0 || root.etape == 4
+            || (root.etape == 1 && root.travail != "Setup_Desinstallation"));
+    /// les fichiers sont en train d'être écrits (une ou deux secondes) : on ne coupe pas au milieu
+    property <bool> ecriture: root.etape == 1 && root.progression < 0;
+    /// bouton × et Alt+F4 : demande d'abord. Renvoie true si la fenêtre peut se fermer.
+    public function demander-fermeture() -> bool {
+        if (root.installation-ouverte) {
+            root.confirmer-fermeture = true;
+            return false;
+        }
+        return true;
+    }
     /// une version plus récente de l'installateur ("" : aucune)
     in property <string> maj-version;
     /// 0 proposée · 1 en cours · 2 échec
@@ -567,7 +607,11 @@ export component FenetreSetup inherits Window {
                     alignment: center;
                     BoutonFenetre {
                         trace: "M6 6l12 12 M18 6L6 18";
-                        clicked => { root.fermer(); }
+                        clicked => {
+                            if (root.demander-fermeture()) {
+                                root.fermer();
+                            }
+                        }
                     }
                 }
             }
@@ -630,12 +674,13 @@ export component FenetreSetup inherits Window {
                     color: root.canaux-etat == 2 ? C.danger : C.encre-2;
                     wrap: word-wrap;
                 }
-                Rectangle { height: 6px; }
+                Rectangle { height: 12px; }
                 HorizontalLayout {
                     spacing: 10px;
                     height: 170px;
                     CarteCanal {
                         nom: root.tr("Setup_Canal_Release");
+                        recommandee: root.tr("Setup_Canal_Recommandee");
                         version: root.versions[0];
                         description: root.tr("Setup_Canal_Release_Desc");
                         indisponible: root.canaux-etat == 0 ? "…" : root.tr("Setup_Indisponible");
@@ -1103,6 +1148,64 @@ export component FenetreSetup inherits Window {
                 suivant: root.tr("Setup_Fermer");
                 precedent => { root.etape = 8; }
                 continuer => { root.fermer(); }
+            }
+        }
+    }
+
+    // ── « Annuler l'installation ? » ── (disparaît toute seule si l'installation se termine)
+    if root.confirmer-fermeture && root.installation-ouverte: Rectangle {
+        background: #000000B8;
+        // rien ne passe à la page derrière
+        TouchArea { }
+        clavier := FocusScope {
+            init => { self.focus(); }
+            key-pressed(e) => {
+                if (e.text == Key.Escape) {
+                    root.confirmer-fermeture = false;
+                }
+                accept
+            }
+        }
+        Rectangle {
+            width: 430px;
+            height: boite.preferred-height;
+            border-radius: 18px;
+            background: C.surface;
+            border-width: 1.5px;
+            border-color: C.bord-fort;
+            boite := VerticalLayout {
+                padding: 24px;
+                spacing: 10px;
+                Text {
+                    text: root.tr("Setup_Quitter_Titre");
+                    font-size: 19px;
+                    font-weight: 600;
+                    color: C.encre-forte;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.etape == 1 ? root.tr("Setup_Quitter_EnCours")
+                        : root.existante ? root.tr("Setup_Quitter_Existante")
+                        : root.tr("Setup_Quitter_Sous");
+                    font-size: 13.5px;
+                    color: C.encre-2;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 6px; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: end;
+                    Bouton {
+                        plein: false;
+                        texte: root.tr("Setup_Quitter_Oui");
+                        actif: !root.ecriture;
+                        clicked => { root.fermer(); }
+                    }
+                    Bouton {
+                        texte: root.tr("Setup_Quitter_Non");
+                        clicked => { root.confirmer-fermeture = false; }
+                    }
+                }
             }
         }
     }

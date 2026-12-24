@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Перенос настроек…",
   "Setup_Maj_Bouton": "Обновить ({0})",
   "Setup_Maj_EnCours": "Обновление установщика…",
-  "Setup_Maj_Reessayer": "Ошибка, повторить"
+  "Setup_Maj_Reessayer": "Ошибка, повторить",
+  "Setup_Canal_Recommandee": "Рекомендуется",
+  "Setup_Quitter_Titre": "Отменить установку?",
+  "Setup_Quitter_Sous": "Mistly Launcher ещё не установлен.",
+  "Setup_Quitter_Existante": "Ничего не изменится: установленная версия останется.",
+  "Setup_Quitter_EnCours": "Установка ещё идёт. Если закрыть сейчас, она остановится.",
+  "Setup_Quitter_Oui": "Да, отменить",
+  "Setup_Quitter_Non": "Продолжить"
 }

@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Je instellingen worden overgenomen…",
   "Setup_Maj_Bouton": "Bijwerken ({0})",
   "Setup_Maj_EnCours": "Installatieprogramma bijwerken…",
-  "Setup_Maj_Reessayer": "Mislukt, opnieuw proberen"
+  "Setup_Maj_Reessayer": "Mislukt, opnieuw proberen",
+  "Setup_Canal_Recommandee": "Aanbevolen",
+  "Setup_Quitter_Titre": "Installatie annuleren?",
+  "Setup_Quitter_Sous": "Mistly Launcher is nog niet geïnstalleerd.",
+  "Setup_Quitter_Existante": "Er verandert niets: de geïnstalleerde versie blijft.",
+  "Setup_Quitter_EnCours": "De installatie is nog bezig. Als je nu sluit, stopt ze.",
+  "Setup_Quitter_Oui": "Ja, annuleren",
+  "Setup_Quitter_Non": "Doorgaan"
 }

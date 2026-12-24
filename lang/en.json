@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Importing your settings…",
   "Setup_Maj_Bouton": "Update to {0}",
   "Setup_Maj_EnCours": "Updating the installer…",
-  "Setup_Maj_Reessayer": "Update failed, try again"
+  "Setup_Maj_Reessayer": "Update failed, try again",
+  "Setup_Canal_Recommandee": "Recommended",
+  "Setup_Quitter_Titre": "Cancel the installation?",
+  "Setup_Quitter_Sous": "Mistly Launcher isn't installed yet.",
+  "Setup_Quitter_Existante": "Nothing changes: the version already installed stays.",
+  "Setup_Quitter_EnCours": "The installation is still running. If you close now, it stops.",
+  "Setup_Quitter_Oui": "Yes, cancel",
+  "Setup_Quitter_Non": "Continue"
 }

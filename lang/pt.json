@@ -73,5 +73,12 @@
   "Setup_Import_En_Cours": "Importando suas configurações…",
   "Setup_Maj_Bouton": "Atualizar ({0})",
   "Setup_Maj_EnCours": "Atualizando o instalador…",
-  "Setup_Maj_Reessayer": "Falhou, tentar de novo"
+  "Setup_Maj_Reessayer": "Falhou, tentar de novo",
+  "Setup_Canal_Recommandee": "Recomendada",
+  "Setup_Quitter_Titre": "Cancelar a instalação?",
+  "Setup_Quitter_Sous": "O Mistly Launcher ainda não está instalado.",
+  "Setup_Quitter_Existante": "Nada muda: a versão já instalada continua.",
+  "Setup_Quitter_EnCours": "A instalação ainda está em curso. Se fechares agora, ela para.",
+  "Setup_Quitter_Oui": "Sim, cancelar",
+  "Setup_Quitter_Non": "Continuar"
 }
