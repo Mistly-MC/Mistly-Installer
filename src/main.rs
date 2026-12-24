@@ -559,7 +559,16 @@ mod tests {
         };
         installation::installer(&dossier, &cible.version, &paquet, tous).expect("installation");
         let trouvee = installation::trouver().expect("installation trouvée");
-        assert_eq!(trouvee.version, cible.version);
+        // macOS : les launchers d'avant la 0.5.4 finale ne disent que leurs numéros (« 0.5.4 »),
+        // sans « -dev.81 » (voir application::version)
+        let numeros = cible.version.split('-').next();
+        assert!(
+            trouvee.version == cible.version
+                || (cfg!(target_os = "macos") && Some(trouvee.version.as_str()) == numeros),
+            "{} au lieu de {}",
+            trouvee.version,
+            cible.version
+        );
         println!("{} installée dans {}", cible.version, dossier.display());
     }
 

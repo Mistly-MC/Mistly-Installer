@@ -42,6 +42,8 @@ jobs:
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
 
       - name: Format
         run: cargo fmt --all --check
@@ -82,12 +84,19 @@ jobs:
           cargo test -- --ignored --nocapture installe_la_derniere_version
           codesign --verify --strict "/Applications/Mistly Launcher.app"
           plutil -p "/Applications/Mistly Launcher.app/Contents/Info.plist"
+          # pour information : le launcher installé s'ouvre-t-il sur ce Mac ?
+          open "/Applications/Mistly Launcher.app" || true
+          sleep 15
+          if pgrep -x Misty; then echo "::notice::Mistly Launcher est ouvert"; else echo "::warning::Mistly Launcher ne s'est pas ouvert"; fi
+          screencapture -x publish/launcher.png || true
+          pkill -x Misty || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'macOS'
+        if: always() && runner.os == 'macOS'
         with:
           name: Mistly-Setup-macos
           path: |
             publish/Mistly-Setup-macos-universal.dmg
             publish/capture.png
+            publish/launcher.png
           retention-days: 7
