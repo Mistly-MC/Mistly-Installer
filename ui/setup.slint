@@ -12,9 +12,10 @@
 //  Misty License 1.0 : free to use, modify and share, not to sell (LICENSE.txt)
 //
 // Fenêtre de l'installateur universel (Mistly-Setup.exe), dans le style du launcher : sombre, sans
-// cadre. Trois diapositives : la langue, la version (Release, Bêta, Dev build, données par le site),
-// puis le dossier, les raccourcis et les conditions ; ensuite le téléchargement et Launch. Déjà
-// installé : la troisième diapositive propose de mettre à jour, réparer ou désinstaller.
+// cadre. Quatre diapositives : la langue, la version (Release, Bêta, Dev build, données par le site),
+// le dossier et les raccourcis, puis le récapitulatif avec les conditions et le bouton Installer ;
+// ensuite le téléchargement et Launch. Déjà installé : la troisième propose aussi de désinstaller,
+// et la dernière de mettre à jour ou réparer.
 
 import "../assets/fonts/Silkscreen-Bold.ttf";
 import "../assets/fonts/Geist-Regular.ttf";
@@ -372,6 +373,57 @@ component CarteSource inherits Rectangle {
     }
 }
 
+/// Une ligne du récapitulatif : ce qui a été choisi ; cliquer ramène à sa diapositive.
+component LigneRecap inherits Rectangle {
+    in property <string> nom;
+    in property <string> valeur;
+    in property <string> modifier;
+    in property <bool> mono;
+    /// la dernière n'a pas de trait en dessous
+    in property <bool> derniere;
+    callback clicked;
+    height: 42px;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        Text {
+            width: 130px;
+            text: root.nom;
+            font-size: 13px;
+            color: C.encre-3;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.valeur;
+            font-family: root.mono ? "Geist Mono" : "Geist";
+            font-size: root.mono ? 12px : 13px;
+            font-weight: root.mono ? 400 : 500;
+            color: C.encre;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Text {
+            text: root.modifier;
+            font-size: 12.5px;
+            color: zone.has-hover ? C.encre-forte : C.encre-3;
+            vertical-alignment: center;
+        }
+    }
+    if !root.derniere: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: C.bord;
+    }
+    zone := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
 component Navigation inherits HorizontalLayout {
     in property <string> retour;
     in property <string> suivant;
@@ -449,7 +501,7 @@ export component FenetreSetup inherits Window {
     /// ouvert par « Désinstaller » de Windows (--uninstall)
     in property <bool> desinstallation-directe;
     in-out property <string> dossier;
-    /// 7 langue · 8 version · 9 importer · 0 dossier et conditions · 1 travail en cours · 2 installé
+    /// 7 langue · 8 version · 9 importer · 0 dossier · 10 récapitulatif · 1 travail en cours · 2 installé
     /// · 3 échec · 4 déjà installé · 5 confirmer la désinstallation · 6 désinstallé
     in-out property <int> etape: 7;
     /// les autres launchers trouvés sur ce PC (vide : pas de diapositive « Importer »)
@@ -463,6 +515,12 @@ export component FenetreSetup inherits Window {
     /// l'étape après le choix de la version, et celle d'avant le dossier (ou « déjà installé »)
     property <int> apres-version: root.avec-import ? 9 : root.existante ? 4 : 0;
     property <int> avant-dossier: root.avec-import ? 9 : 8;
+    /// le dossier, ou « déjà installé » : celle d'avant le récapitulatif
+    property <int> avant-recap: root.existante ? 4 : 0;
+    /// « a, b » sans virgule de trop
+    pure function joindre(a: string, b: string) -> string { return a != "" && b != "" ? a + ", " + b : a + b; }
+    property <string> recap-raccourcis: root.joindre(root.bureau ? root.tr("Setup_Recap_Bureau") : "", root.menu ? root.tr("Setup_Recap_Menu" + root.sys) : "");
+    property <string> recap-import: root.joindre(root.joindre(root.import-options ? root.tr("Setup_Recap_Options") : "", root.import-serveurs ? root.tr("Setup_Recap_Serveurs") : ""), root.import-packs ? root.tr("Setup_Recap_Packs") : "");
     /// texte du travail en cours (clé de traduction, {0} : la version choisie)
     in property <string> travail;
     /// part téléchargée (0 à 1), -1 : pas de barre
@@ -485,7 +543,7 @@ export component FenetreSetup inherits Window {
     /// fermer maintenant arrêterait une installation : pas une fois qu'elle est finie (ou a
     /// échoué), ni pour une désinstallation
     out property <bool> installation-ouverte: !root.desinstallation-directe
-        && (root.etape == 7 || root.etape == 8 || root.etape == 9 || root.etape == 0 || root.etape == 4
+        && (root.etape == 7 || root.etape == 8 || root.etape == 9 || root.etape == 0 || root.etape == 4 || root.etape == 10
             || (root.etape == 1 && root.travail != "Setup_Desinstallation"));
     /// les fichiers sont en train d'être écrits (une ou deux secondes) : on ne coupe pas au milieu
     property <bool> ecriture: root.etape == 1 && root.progression < 0;
@@ -511,10 +569,10 @@ export component FenetreSetup inherits Window {
         triggered => { root.temps += 50ms; }
     }
 
-    /// numéro de la diapositive (1 à 3, ou 4 avec « Importer ») des étapes de choix, 0 ailleurs
-    property <int> diapos: root.avec-import ? 4 : 3;
+    /// numéro de la diapositive (1 à 4, ou 5 avec « Importer ») des étapes de choix, 0 ailleurs
+    property <int> diapos: root.avec-import ? 5 : 4;
     property <int> diapo: root.etape == 7 ? 1 : root.etape == 8 ? 2 : root.etape == 9 ? 3
-        : (root.etape == 0 || root.etape == 4) ? root.diapos : 0;
+        : (root.etape == 0 || root.etape == 4) ? root.diapos - 1 : root.etape == 10 ? root.diapos : 0;
 
     Rectangle {
         border-width: 1px;
@@ -582,7 +640,7 @@ export component FenetreSetup inherits Window {
                         }
                     }
                 }
-                // les trois diapositives
+                // les diapositives
                 if root.diapo > 0: HorizontalLayout {
                     spacing: 6px;
                     alignment: center;
@@ -865,6 +923,67 @@ export component FenetreSetup inherits Window {
                 }
             }
 
+            // 5. le récapitulatif : tout ce qui a été choisi, avant d'installer
+            if root.etape == 10: VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: root.tr("Setup_Recap_Titre");
+                    font-size: 22px;
+                    font-weight: 600;
+                    color: C.encre-forte;
+                }
+                Text {
+                    text: root.tr("Setup_Recap_Sous");
+                    font-size: 13px;
+                    color: C.encre-2;
+                    wrap: word-wrap;
+                }
+                Rectangle { height: 2px; }
+                Rectangle {
+                    border-radius: 14px;
+                    background: C.surface;
+                    border-width: 1.5px;
+                    border-color: C.bord;
+                    VerticalLayout {
+                        LigneRecap {
+                            nom: root.tr("Setup_Recap_Langue");
+                            valeur: root.t("_nom", root.langue, "");
+                            modifier: root.tr("Setup_Recap_Modifier");
+                            clicked => { root.etape = 7; }
+                        }
+                        LigneRecap {
+                            nom: root.tr("Setup_Recap_Version");
+                            valeur: root.tr(root.canal == 0 ? "Setup_Canal_Release" : root.canal == 1 ? "Setup_Canal_Beta" : "Setup_Canal_Dev") + " · " + root.version-choisie;
+                            modifier: root.tr("Setup_Recap_Modifier");
+                            clicked => { root.etape = 8; }
+                        }
+                        if root.avec-import: LigneRecap {
+                            nom: root.tr("Setup_Recap_Import");
+                            valeur: root.source < 0 ? root.tr("Setup_Recap_Aucun")
+                                : root.sources[root.source].nom + (root.recap-import != "" ? " · " + root.recap-import : "");
+                            modifier: root.tr("Setup_Recap_Modifier");
+                            clicked => { root.etape = 9; }
+                        }
+                        LigneRecap {
+                            nom: root.tr("Setup_Recap_Dossier");
+                            valeur: root.dossier;
+                            mono: true;
+                            derniere: root.mac;
+                            // déjà installé : le dossier ne se change pas
+                            modifier: root.existante ? "" : root.tr("Setup_Recap_Modifier");
+                            clicked => { root.etape = root.avant-recap; }
+                        }
+                        if !root.mac: LigneRecap {
+                            nom: root.tr("Setup_Recap_Raccourcis");
+                            valeur: root.recap-raccourcis != "" ? root.recap-raccourcis : root.tr("Setup_Recap_Aucun");
+                            derniere: true;
+                            modifier: root.tr("Setup_Recap_Modifier");
+                            clicked => { root.etape = root.avant-recap; }
+                        }
+                    }
+                }
+            }
+
             // en cours, ou terminé
             if root.etape == 1 || root.etape == 2 || root.etape == 6: VerticalLayout {
                 alignment: center;
@@ -981,7 +1100,16 @@ export component FenetreSetup inherits Window {
                 }
             }
 
-            if root.etape == 0: HorizontalLayout {
+            if root.etape == 0: Navigation {
+                retour: root.tr("Setup_Retour");
+                suivant: root.tr("Setup_Suivant");
+                suivant-actif: root.dossier != "" && root.version-choisie != "";
+                precedent => { root.etape = root.avant-dossier; }
+                continuer => { root.etape = 10; }
+            }
+
+            // récapitulatif d'une nouvelle installation : les conditions, puis Installer
+            if root.etape == 10 && !root.existante: HorizontalLayout {
                 horizontal-stretch: 1;
                 spacing: 12px;
                 VerticalLayout {
@@ -989,7 +1117,7 @@ export component FenetreSetup inherits Window {
                     Bouton {
                         plein: false;
                         texte: root.tr("Setup_Retour");
-                        clicked => { root.etape = root.avant-dossier; }
+                        clicked => { root.etape = 0; }
                     }
                 }
                 VerticalLayout {
@@ -1071,14 +1199,23 @@ export component FenetreSetup inherits Window {
                 VerticalLayout {
                     alignment: center;
                     Bouton {
-                        property <int> ordre: root.version-installee == "" ? 1 : root.comparer(root.version-choisie, root.version-installee);
-                        texte: self.ordre > 0 ? root.tr1("Setup_Mettre_A_Jour", root.version-choisie)
-                            : self.ordre == 0 ? root.tr("Setup_Reparer")
-                            : root.tr1("Setup_Installer_Version", root.version-choisie);
+                        texte: root.tr("Setup_Suivant");
                         actif: root.version-choisie != "";
-                        clicked => { root.installer(); }
+                        clicked => { root.etape = 10; }
                     }
                 }
+            }
+
+            // récapitulatif, déjà installé : mettre à jour, réparer ou changer de version
+            if root.etape == 10 && root.existante: Navigation {
+                property <int> ordre: root.version-installee == "" ? 1 : root.comparer(root.version-choisie, root.version-installee);
+                retour: root.tr("Setup_Retour");
+                suivant: self.ordre > 0 ? root.tr1("Setup_Mettre_A_Jour", root.version-choisie)
+                    : self.ordre == 0 ? root.tr("Setup_Reparer")
+                    : root.tr1("Setup_Installer_Version", root.version-choisie);
+                suivant-actif: root.version-choisie != "";
+                precedent => { root.etape = 4; }
+                continuer => { root.installer(); }
             }
 
             if root.etape == 5: Navigation {

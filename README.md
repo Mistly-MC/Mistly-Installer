@@ -29,7 +29,7 @@ The installer of [Mistly Launcher](https://github.com/Mistly-MC/Mistly-Launcher)
 
 </div>
 
-It does not contain the launcher. It asks for the language, the channel (Release, Beta or Dev build, read from `https://mistly.cc/api/launcher/channels`), the folder and the shortcuts, then downloads the archive of that channel (Windows zip, macOS or Linux tar.gz), checks its `.sha256` and `.minisig`, and installs it. It also updates, repairs and uninstalls (keeping the data or not). One installer therefore installs every launcher version, past or future.
+It does not contain the launcher. It asks for the language, the channel (Release, Beta or Dev build, read from `https://mistly.cc/api/launcher/channels`), the folder and the shortcuts, shows a recap of these choices, then downloads the archive of that channel (Windows zip, macOS or Linux tar.gz), checks its `.sha256` and `.minisig`, and installs it. It also updates, repairs and uninstalls (keeping the data or not). One installer therefore installs every launcher version, past or future.
 
 ```bash
 cargo run            # open the installer

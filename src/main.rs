@@ -16,7 +16,7 @@
 //!
 //! Il ne contient pas le launcher : il demande la langue, puis la version (Release, Bêta ou Dev
 //! build, dont il lit la dernière version sur le site, voir telechargement.rs), puis le dossier
-//! et les raccourcis ; il télécharge et vérifie alors la version choisie, et l'installe
+//! et les raccourcis, et montre un récapitulatif de ces choix ; il télécharge et vérifie alors la version choisie, et l'installe
 //! (installation.rs). Le même exe sert donc pour toutes les versions, même ancien. Si le launcher
 //! est déjà installé : mettre à jour (ou réparer, ou changer de canal), ou désinstaller en gardant
 //! ou non les données. Si un autre launcher est sur ce PC (Lunar, Feather, LabyMod, Modrinth,

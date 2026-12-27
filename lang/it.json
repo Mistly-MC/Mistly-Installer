@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "Non cambia nulla: la versione già installata resta.",
   "Setup_Quitter_EnCours": "L'installazione è in corso. Se chiudi ora, si interrompe.",
   "Setup_Quitter_Oui": "Sì, annulla",
-  "Setup_Quitter_Non": "Continua"
+  "Setup_Quitter_Non": "Continua",
+  "Setup_Recap_Titre": "Tutto pronto?",
+  "Setup_Recap_Sous": "Controlla le tue scelte. Clicca su una per cambiarla.",
+  "Setup_Recap_Langue": "Lingua",
+  "Setup_Recap_Version": "Versione",
+  "Setup_Recap_Import": "Importazione",
+  "Setup_Recap_Dossier": "Cartella",
+  "Setup_Recap_Raccourcis": "Collegamenti",
+  "Setup_Recap_Modifier": "Modifica",
+  "Setup_Recap_Aucun": "Nessuno",
+  "Setup_Recap_Bureau": "Desktop",
+  "Setup_Recap_Menu": "Menu Start",
+  "Setup_Recap_Menu_Linux": "Menu delle applicazioni",
+  "Setup_Recap_Options": "opzioni",
+  "Setup_Recap_Serveurs": "server",
+  "Setup_Recap_Packs": "pacchetti"
 }

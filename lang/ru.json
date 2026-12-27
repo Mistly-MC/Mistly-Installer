@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "Ничего не изменится: установленная версия останется.",
   "Setup_Quitter_EnCours": "Установка ещё идёт. Если закрыть сейчас, она остановится.",
   "Setup_Quitter_Oui": "Да, отменить",
-  "Setup_Quitter_Non": "Продолжить"
+  "Setup_Quitter_Non": "Продолжить",
+  "Setup_Recap_Titre": "Всё верно?",
+  "Setup_Recap_Sous": "Проверь свой выбор. Нажми на пункт, чтобы изменить его.",
+  "Setup_Recap_Langue": "Язык",
+  "Setup_Recap_Version": "Версия",
+  "Setup_Recap_Import": "Импорт",
+  "Setup_Recap_Dossier": "Папка",
+  "Setup_Recap_Raccourcis": "Ярлыки",
+  "Setup_Recap_Modifier": "Изменить",
+  "Setup_Recap_Aucun": "Нет",
+  "Setup_Recap_Bureau": "Рабочий стол",
+  "Setup_Recap_Menu": "Меню «Пуск»",
+  "Setup_Recap_Menu_Linux": "Меню приложений",
+  "Setup_Recap_Options": "настройки",
+  "Setup_Recap_Serveurs": "серверы",
+  "Setup_Recap_Packs": "наборы"
 }

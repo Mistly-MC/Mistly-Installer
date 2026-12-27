@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "不会有任何更改：已安装的版本会保留。",
   "Setup_Quitter_EnCours": "安装仍在进行。现在关闭会使其停止。",
   "Setup_Quitter_Oui": "是，取消",
-  "Setup_Quitter_Non": "继续"
+  "Setup_Quitter_Non": "继续",
+  "Setup_Recap_Titre": "准备好安装了吗？",
+  "Setup_Recap_Sous": "请检查你的选择，点击任意一项即可更改。",
+  "Setup_Recap_Langue": "语言",
+  "Setup_Recap_Version": "版本",
+  "Setup_Recap_Import": "导入",
+  "Setup_Recap_Dossier": "文件夹",
+  "Setup_Recap_Raccourcis": "快捷方式",
+  "Setup_Recap_Modifier": "更改",
+  "Setup_Recap_Aucun": "无",
+  "Setup_Recap_Bureau": "桌面",
+  "Setup_Recap_Menu": "开始菜单",
+  "Setup_Recap_Menu_Linux": "应用程序菜单",
+  "Setup_Recap_Options": "选项",
+  "Setup_Recap_Serveurs": "服务器",
+  "Setup_Recap_Packs": "资源包"
 }
