@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "Er verandert niets: de geïnstalleerde versie blijft.",
   "Setup_Quitter_EnCours": "De installatie is nog bezig. Als je nu sluit, stopt ze.",
   "Setup_Quitter_Oui": "Ja, annuleren",
-  "Setup_Quitter_Non": "Doorgaan"
+  "Setup_Quitter_Non": "Doorgaan",
+  "Setup_Recap_Titre": "Alles goed?",
+  "Setup_Recap_Sous": "Controleer je keuzes. Klik op een keuze om die te wijzigen.",
+  "Setup_Recap_Langue": "Taal",
+  "Setup_Recap_Version": "Versie",
+  "Setup_Recap_Import": "Import",
+  "Setup_Recap_Dossier": "Map",
+  "Setup_Recap_Raccourcis": "Snelkoppelingen",
+  "Setup_Recap_Modifier": "Wijzigen",
+  "Setup_Recap_Aucun": "Geen",
+  "Setup_Recap_Bureau": "Bureaublad",
+  "Setup_Recap_Menu": "Startmenu",
+  "Setup_Recap_Menu_Linux": "Toepassingenmenu",
+  "Setup_Recap_Options": "opties",
+  "Setup_Recap_Serveurs": "servers",
+  "Setup_Recap_Packs": "packs"
 }

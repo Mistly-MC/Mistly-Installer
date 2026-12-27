@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "Hiçbir şey değişmez: kurulu sürüm kalır.",
   "Setup_Quitter_EnCours": "Kurulum hâlâ sürüyor. Şimdi kapatırsan durur.",
   "Setup_Quitter_Oui": "Evet, iptal et",
-  "Setup_Quitter_Non": "Devam et"
+  "Setup_Quitter_Non": "Devam et",
+  "Setup_Recap_Titre": "Her şey hazır mı?",
+  "Setup_Recap_Sous": "Seçimlerini kontrol et. Değiştirmek için birine tıkla.",
+  "Setup_Recap_Langue": "Dil",
+  "Setup_Recap_Version": "Sürüm",
+  "Setup_Recap_Import": "İçe aktarma",
+  "Setup_Recap_Dossier": "Klasör",
+  "Setup_Recap_Raccourcis": "Kısayollar",
+  "Setup_Recap_Modifier": "Değiştir",
+  "Setup_Recap_Aucun": "Yok",
+  "Setup_Recap_Bureau": "Masaüstü",
+  "Setup_Recap_Menu": "Başlat menüsü",
+  "Setup_Recap_Menu_Linux": "Uygulama menüsü",
+  "Setup_Recap_Options": "seçenekler",
+  "Setup_Recap_Serveurs": "sunucular",
+  "Setup_Recap_Packs": "paketler"
 }

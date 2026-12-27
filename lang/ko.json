@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "바뀌는 것은 없습니다. 이미 설치된 버전은 그대로 유지됩니다.",
   "Setup_Quitter_EnCours": "설치가 아직 진행 중입니다. 지금 닫으면 중단됩니다.",
   "Setup_Quitter_Oui": "예, 취소",
-  "Setup_Quitter_Non": "계속하기"
+  "Setup_Quitter_Non": "계속하기",
+  "Setup_Recap_Titre": "설치할 준비가 되었나요?",
+  "Setup_Recap_Sous": "선택한 내용을 확인하세요. 항목을 클릭하면 변경할 수 있습니다.",
+  "Setup_Recap_Langue": "언어",
+  "Setup_Recap_Version": "버전",
+  "Setup_Recap_Import": "가져오기",
+  "Setup_Recap_Dossier": "폴더",
+  "Setup_Recap_Raccourcis": "바로 가기",
+  "Setup_Recap_Modifier": "변경",
+  "Setup_Recap_Aucun": "없음",
+  "Setup_Recap_Bureau": "바탕 화면",
+  "Setup_Recap_Menu": "시작 메뉴",
+  "Setup_Recap_Menu_Linux": "애플리케이션 메뉴",
+  "Setup_Recap_Options": "옵션",
+  "Setup_Recap_Serveurs": "서버",
+  "Setup_Recap_Packs": "팩"
 }

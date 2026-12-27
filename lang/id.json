@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "Tidak ada yang berubah: versi yang sudah terpasang tetap ada.",
   "Setup_Quitter_EnCours": "Pemasangan masih berjalan. Jika ditutup sekarang, pemasangan berhenti.",
   "Setup_Quitter_Oui": "Ya, batalkan",
-  "Setup_Quitter_Non": "Lanjutkan"
+  "Setup_Quitter_Non": "Lanjutkan",
+  "Setup_Recap_Titre": "Semua sudah benar?",
+  "Setup_Recap_Sous": "Periksa pilihanmu. Klik salah satu untuk mengubahnya.",
+  "Setup_Recap_Langue": "Bahasa",
+  "Setup_Recap_Version": "Versi",
+  "Setup_Recap_Import": "Impor",
+  "Setup_Recap_Dossier": "Folder",
+  "Setup_Recap_Raccourcis": "Pintasan",
+  "Setup_Recap_Modifier": "Ubah",
+  "Setup_Recap_Aucun": "Tidak ada",
+  "Setup_Recap_Bureau": "Desktop",
+  "Setup_Recap_Menu": "Menu Start",
+  "Setup_Recap_Menu_Linux": "Menu aplikasi",
+  "Setup_Recap_Options": "opsi",
+  "Setup_Recap_Serveurs": "server",
+  "Setup_Recap_Packs": "paket"
 }

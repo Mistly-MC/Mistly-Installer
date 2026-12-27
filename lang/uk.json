@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "Нічого не зміниться: встановлена версія залишиться.",
   "Setup_Quitter_EnCours": "Встановлення ще триває. Якщо закрити зараз, воно зупиниться.",
   "Setup_Quitter_Oui": "Так, скасувати",
-  "Setup_Quitter_Non": "Продовжити"
+  "Setup_Quitter_Non": "Продовжити",
+  "Setup_Recap_Titre": "Усе правильно?",
+  "Setup_Recap_Sous": "Перевір свій вибір. Натисни на пункт, щоб змінити його.",
+  "Setup_Recap_Langue": "Мова",
+  "Setup_Recap_Version": "Версія",
+  "Setup_Recap_Import": "Імпорт",
+  "Setup_Recap_Dossier": "Папка",
+  "Setup_Recap_Raccourcis": "Ярлики",
+  "Setup_Recap_Modifier": "Змінити",
+  "Setup_Recap_Aucun": "Немає",
+  "Setup_Recap_Bureau": "Робочий стіл",
+  "Setup_Recap_Menu": "Меню «Пуск»",
+  "Setup_Recap_Menu_Linux": "Меню програм",
+  "Setup_Recap_Options": "налаштування",
+  "Setup_Recap_Serveurs": "сервери",
+  "Setup_Recap_Packs": "набори"
 }

@@ -82,5 +82,20 @@
   "Setup_Quitter_Existante": "何も変わりません。インストール済みのバージョンはそのまま残ります。",
   "Setup_Quitter_EnCours": "インストールはまだ進行中です。今閉じると中止されます。",
   "Setup_Quitter_Oui": "中止する",
-  "Setup_Quitter_Non": "続ける"
+  "Setup_Quitter_Non": "続ける",
+  "Setup_Recap_Titre": "この内容でよろしいですか？",
+  "Setup_Recap_Sous": "選択内容を確認してください。クリックすると変更できます。",
+  "Setup_Recap_Langue": "言語",
+  "Setup_Recap_Version": "バージョン",
+  "Setup_Recap_Import": "インポート",
+  "Setup_Recap_Dossier": "フォルダー",
+  "Setup_Recap_Raccourcis": "ショートカット",
+  "Setup_Recap_Modifier": "変更",
+  "Setup_Recap_Aucun": "なし",
+  "Setup_Recap_Bureau": "デスクトップ",
+  "Setup_Recap_Menu": "スタートメニュー",
+  "Setup_Recap_Menu_Linux": "アプリケーションメニュー",
+  "Setup_Recap_Options": "オプション",
+  "Setup_Recap_Serveurs": "サーバー",
+  "Setup_Recap_Packs": "パック"
 }
